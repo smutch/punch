@@ -16,6 +16,12 @@ pub fn run() {
             sql: include_str!("../sql/0000_init.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 2,
+            description: "seed_test_data",
+            sql: include_str!("../sql/0001_test_data.sql"),
+            kind: MigrationKind::Up,
+        },
     ];
 
     tauri::Builder::default()
