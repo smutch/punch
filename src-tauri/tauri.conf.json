@@ -9,6 +9,11 @@
     "beforeBuildCommand": "deno task build",
     "frontendDist": "../dist"
   },
+  "plugins": {
+    "sql": {
+      "preload": ["sqlite:time-tracker.db"]
+    }
+  },
   "app": {
     "windows": [
       {
