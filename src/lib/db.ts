@@ -43,7 +43,7 @@ export async function listProjects(opts?: {
 }): Promise<Project[]> {
 	const conn = await db();
 	const where = opts?.includeArchived ? "" : "WHERE archived_at IS NULL";
-	const raw_project = conn.select<RawProject[]>(
+	const rows = await conn.select<RawProject[]>(
 		`SELECT p.id, p.name, p.color,
 		        (SELECT group_concat(tag.name, ',') FROM project_tag AS pt
 		         JOIN tag ON tag.id = pt.tag_id
@@ -53,17 +53,15 @@ export async function listProjects(opts?: {
 		 ${where}
 		 ORDER BY created_at, id;`,
 	);
-	return raw_project.then((rows) => {
-		return rows.map((r) => {
-			return {
-				id: r.id,
-				name: r.name,
-				color: r.color,
-				tags: splitTags(r.tags),
-				archived_at: r.archived_at,
-				created_at: r.created_at,
-			};
-		});
+	return rows.map((r) => {
+		return {
+			id: r.id,
+			name: r.name,
+			color: r.color,
+			tags: splitTags(r.tags),
+			archived_at: r.archived_at,
+			created_at: r.created_at,
+		};
 	});
 }
 
@@ -282,18 +280,6 @@ export async function listSegmentTagsForActiveProjects(): Promise<string[]> {
 		 FROM tag
 		 JOIN segment_tag ON segment_tag.tag_id = tag.id
 		 JOIN segment ON segment.id = segment_tag.segment_id
-		 JOIN project ON project.id = segment.project_id
-		 WHERE project.archived_at IS NULL
-		 ORDER BY tag.name;`,
-	);
-	return rows.map((r) => r.name);
-}
-
-export async function listTagsForProject(): Promise<string[]> {
-	const conn = await db();
-	const rows = await conn.select<Array<{ name: string }>>(
-		`SELECT DISTINCT tag.name
-		 FROM tag
 		 JOIN project ON project.id = segment.project_id
 		 WHERE project.archived_at IS NULL
 		 ORDER BY tag.name;`,
