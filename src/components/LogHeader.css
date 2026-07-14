@@ -1,0 +1,18 @@
+.log-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin: 30px 0 12px;
+}
+
+.log-header h2 {
+	font-family: "Roboto Slab", serif;
+	font-size: 17px;
+	margin: 0;
+}
+
+.log-total {
+	font-family: "IBM Plex Mono", monospace;
+	color: var(--text-dim);
+	font-size: 13px;
+}
