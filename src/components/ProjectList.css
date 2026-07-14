@@ -1,0 +1,159 @@
+.ledger-title {
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 11px;
+	letter-spacing: 1.5px;
+	text-transform: uppercase;
+	color: var(--slate);
+	margin: 0 0 10px 4px;
+}
+
+.project-list {
+	list-style: none;
+	margin: 0 0 18px;
+	padding: 0;
+	border: 1px solid var(--graphite-light);
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.project-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 11px 12px;
+	cursor: pointer;
+	border-bottom: 1px solid var(--graphite-light);
+	font-size: 14px;
+	transition: background 0.15s ease;
+}
+
+.project-item:last-child {
+	border-bottom: none;
+}
+
+.project-item:hover {
+	background: var(--graphite-light);
+}
+
+.project-item.active {
+	background: rgba(199, 154, 68, 0.14);
+}
+
+.dot {
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.project-item .name {
+	flex: 1;
+}
+
+.project-item .hrs {
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 12px;
+	color: var(--text-dim);
+}
+
+.archive-toggle {
+	background: none;
+	border: none;
+	color: var(--text-dim);
+	cursor: pointer;
+	font-size: 13px;
+	padding: 0 2px;
+}
+
+.archive-toggle:hover {
+	color: var(--brass);
+}
+
+.archive-fold {
+	list-style: none;
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 10px;
+	letter-spacing: 1.5px;
+	text-transform: uppercase;
+	color: var(--slate);
+	padding: 8px 12px;
+	background: rgba(0, 0, 0, 0.15);
+}
+
+.add-project {
+	width: 100%;
+	background: none;
+	border: 1px dashed var(--graphite-light);
+	color: var(--text-dim);
+	border-radius: 8px;
+	padding: 10px;
+	font-size: 13px;
+	font-family: "Inter", sans-serif;
+	cursor: pointer;
+}
+
+.add-project:hover {
+	border-color: var(--brass-dim);
+	color: var(--brass);
+}
+
+.add-project-form {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	background: var(--graphite-light);
+	padding: 10px;
+	border-radius: 8px;
+}
+
+.add-project-form input {
+	font-family: "Inter", sans-serif;
+	font-size: 14px;
+	padding: 8px 10px;
+	border-radius: 6px;
+	border: 1px solid var(--panel-edge);
+	background: #fff;
+	color: var(--ink);
+}
+
+.swatches {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.swatch {
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	border: 2px solid transparent;
+	cursor: pointer;
+}
+
+.swatch.selected {
+	border-color: var(--text-hi);
+}
+
+.add-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.add-actions .btn-save {
+	background: var(--ink);
+	color: var(--panel);
+	border: none;
+	padding: 6px 14px;
+	border-radius: 6px;
+	font-size: 12.5px;
+	cursor: pointer;
+}
+
+.add-actions .btn-cancel {
+	background: none;
+	border: none;
+	color: var(--text-dim);
+	font-size: 12.5px;
+	cursor: pointer;
+}

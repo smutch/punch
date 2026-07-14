@@ -1,0 +1,92 @@
+.stub {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	background: var(--panel);
+	color: var(--ink);
+	border-radius: 8px;
+	padding: 13px 16px;
+	margin-bottom: 10px;
+	position: relative;
+	cursor: pointer;
+	transition: box-shadow 0.12s ease;
+}
+
+.stub::before {
+	content: "";
+	position: absolute;
+	left: -1px;
+	top: 0;
+	bottom: 0;
+	width: 6px;
+	background: var(--proj-color, var(--brass));
+	border-radius: 8px 0 0 8px;
+}
+
+.stub-notch {
+	position: absolute;
+	left: 6px;
+	top: 50%;
+	width: 8px;
+	height: 8px;
+	background: var(--graphite);
+	border-radius: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.stub:hover {
+	box-shadow: 0 0 0 1.5px var(--proj-color, var(--brass));
+}
+
+.stub-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.stub-task {
+	font-weight: 600;
+	font-size: 14px;
+	margin-bottom: 3px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	overflow: hidden;
+}
+
+.stub-proj {
+	font-size: 11.5px;
+	color: #6b6455;
+	font-family: "IBM Plex Mono", monospace;
+}
+
+.stub-tags {
+	display: flex;
+	gap: 5px;
+	flex-wrap: wrap;
+	margin-top: 3px;
+}
+
+.stub-tags .tag {
+	background: #e4ddc9;
+	color: #514b3e;
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 10.5px;
+	padding: 3px 8px;
+	border-radius: 20px;
+}
+
+.stub-time {
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 12.5px;
+	color: #6b6455;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.stub-dur {
+	font-family: "Roboto Slab", serif;
+	font-weight: 600;
+	font-size: 16px;
+	color: var(--ink);
+	text-align: right;
+	min-width: 56px;
+}
