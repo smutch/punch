@@ -263,6 +263,20 @@ export async function listAllTags(): Promise<string[]> {
 	return rows.map((r) => r.name);
 }
 
+export async function listTagsForActiveProjects(): Promise<string[]> {
+	const conn = await db();
+	const rows = await conn.select<Array<{ name: string }>>(
+		`SELECT DISTINCT tag.name
+		 FROM tag
+		 JOIN segment_tag ON segment_tag.tag_id = tag.id
+		 JOIN segment ON segment.id = segment_tag.segment_id
+		 JOIN project ON project.id = segment.project_id
+		 WHERE project.archived_at IS NULL
+		 ORDER BY tag.name;`,
+	);
+	return rows.map((r) => r.name);
+}
+
 export async function ensureTag(name: string): Promise<number> {
 	const conn = await db();
 	const norm = normalizeTag(name);

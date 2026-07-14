@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
 	createTask,
+	listTagsForActiveProjects,
 	listTasksForProject,
 	punchIn,
 	punchOut,
@@ -26,6 +27,9 @@ export function ActiveCard({
 	const [tasks, setTasks] = useState<Task[]>([]);
 	const [tags, setTags] = useState<string[]>([]);
 	const [tagDraft, setTagDraft] = useState("");
+	const [availableTags, setAvailableTags] = useState<string[]>([]);
+	const [tagOpen, setTagOpen] = useState(false);
+	const [tagHighlight, setTagHighlight] = useState(-1);
 	const [elapsed, setElapsed] = useState(0);
 	const [taskOpen, setTaskOpen] = useState(false);
 	const [taskHighlight, setTaskHighlight] = useState(-1);
@@ -57,6 +61,17 @@ export function ActiveCard({
 	}, [projectId]);
 
 	useEffect(() => {
+		let cancelled = false;
+		void (async () => {
+			const t = await listTagsForActiveProjects();
+			if (!cancelled) setAvailableTags(t);
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, []);
+
+	useEffect(() => {
 		if (!openSegment) {
 			setElapsed(0);
 			return;
@@ -85,6 +100,17 @@ export function ActiveCard({
 		setTaskHighlight(-1);
 	}, [taskText, tasks]);
 
+	const filteredTags = useMemo(() => {
+		const q = tagDraft.trim().toLowerCase();
+		const unused = availableTags.filter((t) => !tags.includes(t));
+		if (!q) return unused;
+		return unused.filter((t) => t.toLowerCase().includes(q));
+	}, [availableTags, tags, tagDraft]);
+
+	useEffect(() => {
+		setTagHighlight(-1);
+	}, [tagDraft, availableTags, tags]);
+
 	async function changeProject(id: number) {
 		if (running && openSegment) {
 			await updateRunningSegment(openSegment.id, id, null);
@@ -103,15 +129,21 @@ export function ActiveCard({
 		}
 	}
 
-	function addTag() {
-		const norm = tagDraft.trim();
-		if (!norm) return;
+	function addTagByName(name: string) {
+		const norm = name.trim().toLowerCase();
+		if (!norm) {
+			setTagDraft("");
+			setTagOpen(false);
+			return;
+		}
 		if (tags.includes(norm)) {
 			setTagDraft("");
+			setTagOpen(false);
 			return;
 		}
 		const next = [...tags, norm];
 		setTagDraft("");
+		setTagOpen(false);
 		void commitTags(next);
 	}
 
@@ -251,19 +283,59 @@ export function ActiveCard({
 						</button>
 					</span>
 				))}
-				<input
-					className="tag-input"
-					type="text"
-					placeholder="+ add tag, press Enter"
-					value={tagDraft}
-					onChange={(e) => setTagDraft(e.currentTarget.value)}
-					onKeyDown={(e) => {
-						if (e.key === "Enter") {
-							e.preventDefault();
-							addTag();
-						}
-					}}
-				/>
+				<div className="tag-input-wrap">
+					<input
+						className="tag-input"
+						type="text"
+						placeholder="+ add tag, press Enter"
+						value={tagDraft}
+						onChange={(e) => {
+							setTagDraft(e.currentTarget.value);
+							setTagOpen(true);
+						}}
+						onFocus={() => setTagOpen(true)}
+						onBlur={() => setTagOpen(false)}
+						onKeyDown={(e) => {
+							if (e.key === "Enter") {
+								e.preventDefault();
+								if (
+									tagOpen &&
+									tagHighlight >= 0 &&
+									filteredTags[tagHighlight]
+								) {
+									addTagByName(filteredTags[tagHighlight]);
+								} else {
+									addTagByName(tagDraft);
+								}
+							} else if (e.key === "ArrowDown") {
+								e.preventDefault();
+								if (!tagOpen) setTagOpen(true);
+								setTagHighlight((h) =>
+									Math.min(h + 1, filteredTags.length - 1),
+								);
+							} else if (e.key === "ArrowUp") {
+								e.preventDefault();
+								setTagHighlight((h) => Math.max(h - 1, -1));
+							} else if (e.key === "Escape") {
+								setTagOpen(false);
+							}
+						}}
+					/>
+					{tagOpen && filteredTags.length > 0 && (
+						<ul className="tag-dropdown">
+							{filteredTags.map((t, i) => (
+								<li
+									key={t}
+									className={tagHighlight === i ? "highlighted" : ""}
+									onMouseDown={(e) => e.preventDefault()}
+									onClick={() => addTagByName(t)}
+								>
+									{t}
+								</li>
+							))}
+						</ul>
+					)}
+				</div>
 			</div>
 
 			<div className="timer-zone">
