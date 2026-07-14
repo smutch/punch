@@ -56,6 +56,16 @@
 	color: var(--text-dim);
 }
 
+.project-item .tag {
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 10.5px;
+	color: var(--slate);
+	background: rgba(0, 0, 0, 0.06);
+	padding: 2px 7px;
+	border-radius: 12px;
+	white-space: nowrap;
+}
+
 .archive-toggle {
 	background: none;
 	border: none;
