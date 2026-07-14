@@ -1,15 +1,8 @@
 use tauri_plugin_sql::{Migration, MigrationKind};
 
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let migrations = vec![
-        // Define your migrations here
         Migration {
             version: 1,
             description: "create_initial_tables",
@@ -22,6 +15,12 @@ pub fn run() {
             sql: include_str!("../sql/0001_test_data.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 3,
+            description: "project_color_and_archived",
+            sql: include_str!("../sql/0002_project_color.sql"),
+            kind: MigrationKind::Up,
+        },
     ];
 
     tauri::Builder::default()
@@ -31,7 +30,6 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
