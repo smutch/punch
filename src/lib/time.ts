@@ -28,12 +28,11 @@ export function todayBounds(date: Date): { start: number; end: number } {
 }
 
 export function weekBounds(date: Date): { start: number; end: number } {
-	const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
-	const dow = midnight.getDay();
+	const dow = date.getDay();
 	const offset = dow === 0 ? 6 : dow - 1;
-	const monday = new Date(midnight);
-	monday.setDate(midnight.getDate() - offset);
-	const start = Math.floor(monday.getTime() / 1000);
+	const monday = new Date(date);
+	monday.setDate(monday.getDate() - offset);
+	const start = atLocalMidnight(monday);
 	return { start, end: start + 7 * DAY };
 }
 

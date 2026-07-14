@@ -49,7 +49,7 @@ export function Main({
 				setFilterTags={setFilterTags}
 				availableTags={allTags}
 			/>
-			<EntryList filterProjects={filterProjects} filterTags={filterTags} />
+			<EntryList segments={filtered} />
 		</div>
 	);
 }

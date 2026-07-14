@@ -7,7 +7,7 @@ import type {
 	Task,
 	UpdateSegmentInput,
 } from "./types.ts";
-import { todayBounds, weekBounds } from "./time.ts";
+import { todayBounds } from "./time.ts";
 
 const DB_URI = "sqlite:time-tracker.db";
 let dbPromise: Promise<Database> | null = null;
@@ -66,43 +66,42 @@ export async function archiveProject(
 	}
 }
 
+type RawSeg = {
+	id: number;
+	project_id: number;
+	task_id: number | null;
+	start_timestamp: number;
+	end_timestamp: number | null;
+	project_name: string;
+	project_color: string;
+	task_name: string | null;
+	tags: string | null;
+};
+
+const SEG_SQL = `SELECT s.id, s.project_id, s.task_id, s.start_timestamp, s.end_timestamp,
+		p.name AS project_name, p.color AS project_color,
+		t.name AS task_name,
+		(SELECT group_concat(tag.name, ',') FROM segment_tag st
+		 JOIN tag ON tag.id = st.tag_id WHERE st.segment_id = s.id) AS tags
+	 FROM segment s
+	 JOIN project p ON p.id = s.project_id
+	 LEFT JOIN task t ON t.id = s.task_id`;
+
+function mapOpenSeg(r: RawSeg): OpenSegment {
+	return { id: r.id, project_id: r.project_id, task_id: r.task_id, start_timestamp: r.start_timestamp, project_name: r.project_name, project_color: r.project_color, task_name: r.task_name, tags: splitTags(r.tags) };
+}
+
+function mapSegRow(r: RawSeg): SegmentRow {
+	return { id: r.id, project_id: r.project_id, task_id: r.task_id, start_timestamp: r.start_timestamp, end_timestamp: r.end_timestamp as number, project_name: r.project_name, project_color: r.project_color, task_name: r.task_name, tags: splitTags(r.tags) };
+}
+
 export async function getOpenSegment(): Promise<OpenSegment | null> {
 	const conn = await db();
-	const rows = await conn.select<
-		Array<{
-			id: number;
-			project_id: number;
-			task_id: number | null;
-			start_timestamp: number;
-			project_name: string;
-			project_color: string;
-			task_name: string | null;
-			tags: string | null;
-		}>
-	>(
-		`SELECT s.id, s.project_id, s.task_id, s.start_timestamp,
-					p.name AS project_name, p.color AS project_color,
-					t.name AS task_name,
-					(SELECT group_concat(tag.name, ',') FROM segment_tag st
-					 JOIN tag ON tag.id = st.tag_id WHERE st.segment_id = s.id) AS tags
-		 FROM segment s
-		 JOIN project p ON p.id = s.project_id
-		 LEFT JOIN task t ON t.id = s.task_id
-		 WHERE s.end_timestamp IS NULL
-		 ORDER BY s.start_timestamp DESC LIMIT 1;`,
+	const rows = await conn.select<RawSeg[]>(
+		SEG_SQL + " WHERE s.end_timestamp IS NULL ORDER BY s.start_timestamp DESC LIMIT 1;",
 	);
 	if (rows.length === 0) return null;
-	const r = rows[0];
-	return {
-		id: r.id,
-		project_id: r.project_id,
-		task_id: r.task_id,
-		start_timestamp: r.start_timestamp,
-		project_name: r.project_name,
-		project_color: r.project_color,
-		task_name: r.task_name,
-		tags: splitTags(r.tags),
-	};
+	return mapOpenSeg(rows[0]);
 }
 
 export async function punchIn(
@@ -167,48 +166,11 @@ export async function deleteSegment(id: number): Promise<void> {
 export async function getTodaySegments(): Promise<SegmentRow[]> {
 	const conn = await db();
 	const { start, end } = todayBounds(new Date());
-	const rows = await conn.select<
-		Array<{
-			id: number;
-			project_id: number;
-			task_id: number | null;
-			start_timestamp: number;
-			end_timestamp: number;
-			project_name: string;
-			project_color: string;
-			task_name: string | null;
-			tags: string | null;
-		}>
-	>(
-		`SELECT s.id, s.project_id, s.task_id, s.start_timestamp, s.end_timestamp,
-					p.name AS project_name, p.color AS project_color,
-					t.name AS task_name,
-					(SELECT group_concat(tag.name, ',') FROM segment_tag st
-					 JOIN tag ON tag.id = st.tag_id WHERE st.segment_id = s.id) AS tags
-		 FROM segment s
-		 JOIN project p ON p.id = s.project_id
-		 LEFT JOIN task t ON t.id = s.task_id
-		 WHERE s.end_timestamp IS NOT NULL
-			 AND s.start_timestamp >= ? AND s.start_timestamp < ?
-		 ORDER BY s.start_timestamp;`,
+	const rows = await conn.select<RawSeg[]>(
+		SEG_SQL + " WHERE s.end_timestamp IS NOT NULL AND s.start_timestamp >= ? AND s.start_timestamp < ? ORDER BY s.start_timestamp;",
 		[start, end],
 	);
-	return rows.map((r) => ({
-		id: r.id,
-		project_id: r.project_id,
-		task_id: r.task_id,
-		start_timestamp: r.start_timestamp,
-		end_timestamp: r.end_timestamp,
-		project_name: r.project_name,
-		project_color: r.project_color,
-		task_name: r.task_name,
-		tags: splitTags(r.tags),
-	}));
-}
-
-export async function getTodayProjectTotals(): Promise<ProjectTotal[]> {
-	const { start, end } = todayBounds(new Date());
-	return getProjectTotals(start, end);
+	return rows.map(mapSegRow);
 }
 
 export async function getProjectTotals(
@@ -309,4 +271,3 @@ export async function setSegmentTags(
 	}
 }
 
-export { weekBounds };

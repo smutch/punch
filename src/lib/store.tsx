@@ -10,12 +10,11 @@ import {
 import {
 	getOpenSegment,
 	getProjectTotals,
-	getTodayProjectTotals,
 	getTodaySegments,
 	listAllTags,
 	listProjects,
 } from "./db.ts";
-import { weekBounds } from "./time.ts";
+import { todayBounds, weekBounds } from "./time.ts";
 import type {
 	OpenSegment,
 	Project,
@@ -62,7 +61,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 			const wb = weekBounds(now);
 			setWeekTotals(await getProjectTotals(wb.start, wb.end));
 			setLifetimeTotals(await getProjectTotals(0, null));
-			setTodayTotals(await getTodayProjectTotals());
+			const tb = todayBounds(new Date());
+			setTodayTotals(await getProjectTotals(tb.start, tb.end));
 			setAllTags(await listAllTags());
 			setError(null);
 		} catch (e) {

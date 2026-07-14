@@ -13,14 +13,6 @@ export type Task = {
 	created_at: number;
 };
 
-export type Segment = {
-	id: number;
-	project_id: number;
-	task_id: number | null;
-	start_timestamp: number;
-	end_timestamp: number | null;
-};
-
 export type SegmentRow = {
 	id: number;
 	project_id: number;
