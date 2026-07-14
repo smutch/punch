@@ -25,6 +25,7 @@ export function EntryEditForm({
 	const [end, setEnd] = useState(toLocalHHMM(entry.end_timestamp));
 	const [tags, setTags] = useState<string[]>(entry.tags);
 	const [tagDraft, setTagDraft] = useState("");
+	const [err, setErr] = useState<string | null>(null);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -45,6 +46,22 @@ export function EntryEditForm({
 	}
 
 	async function save() {
+		if (!start || !end) {
+			setErr("Enter start and end times.");
+			return;
+		}
+		const baselineDate = new Date(entry.start_timestamp * 1000);
+		const startSec = fromLocalHHMM(start, baselineDate);
+		const endSec = fromLocalHHMM(end, baselineDate);
+		if (!(startSec > 0) || !(endSec > 0)) {
+			setErr("Invalid time value.");
+			return;
+		}
+		if (endSec < startSec) {
+			setErr("End time must be after start time.");
+			return;
+		}
+		setErr(null);
 		const exact = tasks.find(
 			(t) => t.name.toLowerCase() === taskText.trim().toLowerCase(),
 		);
@@ -52,12 +69,11 @@ export function EntryEditForm({
 		if (!taskId && taskText.trim()) {
 			taskId = await createTask(projectId, taskText.trim());
 		}
-		const baselineDate = new Date(entry.start_timestamp * 1000);
 		await updateSegment(entry.id, {
 			projectId,
 			taskId,
-			start: fromLocalHHMM(start, baselineDate),
-			end: fromLocalHHMM(end, baselineDate),
+			start: startSec,
+			end: endSec,
 			tags,
 		});
 		await refresh();
@@ -149,6 +165,7 @@ export function EntryEditForm({
 				>
 					Delete entry
 				</button>
+				{err && <span className="edit-error">{err}</span>}
 				<div className="edit-actions-right">
 					<button type="button" className="btn-cancel" onClick={onCancel}>
 						Cancel

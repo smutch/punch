@@ -137,10 +137,13 @@ export async function updateSegment(
 	input: UpdateSegmentInput,
 ): Promise<void> {
 	const conn = await db();
-	await conn.execute(
-		"UPDATE segment SET project_id = ?, task_id = ?, start_timestamp = ?, end_timestamp = ? WHERE id = ?;",
+	const res = await conn.execute(
+		"UPDATE segment SET project_id = ?, task_id = ?, start_timestamp = ?, end_timestamp = ? WHERE id = ? AND end_timestamp IS NOT NULL;",
 		[input.projectId, input.taskId, input.start, input.end, id],
 	);
+	if (res.rowsAffected === 0) {
+		throw new Error("Segment not found or is still running.");
+	}
 	await setSegmentTags(id, input.tags);
 }
 

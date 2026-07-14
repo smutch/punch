@@ -59,6 +59,13 @@
 	padding-top: 12px;
 }
 
+.edit-error {
+	color: var(--rust);
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 11px;
+	flex: 1;
+}
+
 .btn-delete {
 	background: none;
 	border: 1px solid var(--rust);

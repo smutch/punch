@@ -37,7 +37,7 @@ export function ActiveCard({
 			setTaskText(openSegment.task_name ?? "");
 			setTags(openSegment.tags);
 		}
-	}, [openSegment]);
+	}, [openSegment?.id]);
 
 	useEffect(() => {
 		if (!projectId) {
@@ -150,6 +150,9 @@ export function ActiveCard({
 					value={projectId ?? ""}
 					onChange={(e) => void changeProject(Number(e.currentTarget.value))}
 				>
+					<option value="" disabled>
+						Select project…
+					</option>
 					{activeProjects.map((p) => (
 						<option key={p.id} value={p.id}>
 							{p.name}
