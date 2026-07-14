@@ -29,17 +29,48 @@ function splitTags(csv: string | null): string[] {
 		.filter((t) => t.length > 0);
 }
 
+type RawProject = {
+	id: number;
+	name: string;
+	color: string;
+	tags: string | null;
+	archived_at: number | null;
+	created_at: number;
+};
+
 export async function listProjects(opts?: {
 	includeArchived?: boolean;
 }): Promise<Project[]> {
 	const conn = await db();
 	const where = opts?.includeArchived ? "" : "WHERE archived_at IS NULL";
-	return conn.select<Project[]>(
-		`SELECT id, name, color, archived_at, created_at FROM project ${where} ORDER BY created_at, id;`,
+	const raw_project = conn.select<RawProject[]>(
+		`SELECT p.id, p.name, p.color,
+		        (SELECT group_concat(tag.name, ',') FROM project_tag AS pt
+		         JOIN tag ON tag.id = pt.tag_id
+		         WHERE pt.project_id = p.id) AS tags,
+		        p.archived_at, p.created_at
+		 FROM project p
+		 ${where}
+		 ORDER BY created_at, id;`,
 	);
+	return raw_project.then((rows) => {
+		return rows.map((r) => {
+			return {
+				id: r.id,
+				name: r.name,
+				color: r.color,
+				tags: splitTags(r.tags),
+				archived_at: r.archived_at,
+				created_at: r.created_at,
+			};
+		});
+	});
 }
 
-export async function createProject(name: string, color: string): Promise<number> {
+export async function createProject(
+	name: string,
+	color: string,
+): Promise<number> {
 	const conn = await db();
 	const res = await conn.execute(
 		"INSERT INTO project (name, color) VALUES (?, ?);",
@@ -88,17 +119,37 @@ const SEG_SQL = `SELECT s.id, s.project_id, s.task_id, s.start_timestamp, s.end_
 	 LEFT JOIN task t ON t.id = s.task_id`;
 
 function mapOpenSeg(r: RawSeg): OpenSegment {
-	return { id: r.id, project_id: r.project_id, task_id: r.task_id, start_timestamp: r.start_timestamp, project_name: r.project_name, project_color: r.project_color, task_name: r.task_name, tags: splitTags(r.tags) };
+	return {
+		id: r.id,
+		project_id: r.project_id,
+		task_id: r.task_id,
+		start_timestamp: r.start_timestamp,
+		project_name: r.project_name,
+		project_color: r.project_color,
+		task_name: r.task_name,
+		tags: splitTags(r.tags),
+	};
 }
 
 function mapSegRow(r: RawSeg): SegmentRow {
-	return { id: r.id, project_id: r.project_id, task_id: r.task_id, start_timestamp: r.start_timestamp, end_timestamp: r.end_timestamp as number, project_name: r.project_name, project_color: r.project_color, task_name: r.task_name, tags: splitTags(r.tags) };
+	return {
+		id: r.id,
+		project_id: r.project_id,
+		task_id: r.task_id,
+		start_timestamp: r.start_timestamp,
+		end_timestamp: r.end_timestamp as number,
+		project_name: r.project_name,
+		project_color: r.project_color,
+		task_name: r.task_name,
+		tags: splitTags(r.tags),
+	};
 }
 
 export async function getOpenSegment(): Promise<OpenSegment | null> {
 	const conn = await db();
 	const rows = await conn.select<RawSeg[]>(
-		SEG_SQL + " WHERE s.end_timestamp IS NULL ORDER BY s.start_timestamp DESC LIMIT 1;",
+		SEG_SQL +
+		" WHERE s.end_timestamp IS NULL ORDER BY s.start_timestamp DESC LIMIT 1;",
 	);
 	if (rows.length === 0) return null;
 	return mapOpenSeg(rows[0]);
@@ -167,7 +218,8 @@ export async function getTodaySegments(): Promise<SegmentRow[]> {
 	const conn = await db();
 	const { start, end } = todayBounds(new Date());
 	const rows = await conn.select<RawSeg[]>(
-		SEG_SQL + " WHERE s.end_timestamp IS NOT NULL AND s.start_timestamp >= ? AND s.start_timestamp < ? ORDER BY s.start_timestamp;",
+		SEG_SQL +
+		" WHERE s.end_timestamp IS NOT NULL AND s.start_timestamp >= ? AND s.start_timestamp < ? ORDER BY s.start_timestamp;",
 		[start, end],
 	);
 	return rows.map(mapSegRow);
@@ -178,9 +230,7 @@ export async function getProjectTotals(
 	end: number | null,
 ): Promise<ProjectTotal[]> {
 	const conn = await db();
-	const rows = await conn.select<
-		Array<{ project_id: number; mins: number }>
-	>(
+	const rows = await conn.select<Array<{ project_id: number; mins: number }>>(
 		`SELECT s.project_id,
 					SUM((s.end_timestamp - s.start_timestamp) / 60) AS mins
 		 FROM segment s
@@ -225,13 +275,25 @@ export async function listAllTags(): Promise<string[]> {
 	return rows.map((r) => r.name);
 }
 
-export async function listTagsForActiveProjects(): Promise<string[]> {
+export async function listSegmentTagsForActiveProjects(): Promise<string[]> {
 	const conn = await db();
 	const rows = await conn.select<Array<{ name: string }>>(
 		`SELECT DISTINCT tag.name
 		 FROM tag
 		 JOIN segment_tag ON segment_tag.tag_id = tag.id
 		 JOIN segment ON segment.id = segment_tag.segment_id
+		 JOIN project ON project.id = segment.project_id
+		 WHERE project.archived_at IS NULL
+		 ORDER BY tag.name;`,
+	);
+	return rows.map((r) => r.name);
+}
+
+export async function listTagsForProject(): Promise<string[]> {
+	const conn = await db();
+	const rows = await conn.select<Array<{ name: string }>>(
+		`SELECT DISTINCT tag.name
+		 FROM tag
 		 JOIN project ON project.id = segment.project_id
 		 WHERE project.archived_at IS NULL
 		 ORDER BY tag.name;`,
@@ -270,4 +332,3 @@ export async function setSegmentTags(
 		);
 	}
 }
-

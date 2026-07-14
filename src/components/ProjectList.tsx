@@ -52,6 +52,7 @@ export function ProjectList({
 			>
 				<span className="dot" style={{ background: p.color }} />
 				<span className="name">{p.name}</span>
+				{p.tags.map((tag) => (<span className="tag" key={`${p.id}-${tag}`}>#{tag}</span>))}
 				<span className="hrs">{minsToLabel(minsFor(todayTotals, p.id))}</span>
 				<button
 					className="archive-toggle"

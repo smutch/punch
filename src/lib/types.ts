@@ -2,6 +2,7 @@ export type Project = {
 	id: number;
 	name: string;
 	color: string;
+	tags: string[];
 	archived_at: number | null;
 	created_at: number;
 };

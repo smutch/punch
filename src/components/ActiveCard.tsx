@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
 	createTask,
-	listTagsForActiveProjects,
+	listSegmentTagsForActiveProjects,
 	listTasksForProject,
 	punchIn,
 	punchOut,
@@ -63,7 +63,7 @@ export function ActiveCard({
 	useEffect(() => {
 		let cancelled = false;
 		void (async () => {
-			const t = await listTagsForActiveProjects();
+			const t = await listSegmentTagsForActiveProjects();
 			if (!cancelled) setAvailableTags(t);
 		})();
 		return () => {
