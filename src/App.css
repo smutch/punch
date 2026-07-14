@@ -48,6 +48,9 @@ body {
 	.layout {
 		grid-template-columns: 1fr;
 	}
+	.main {
+		order: -1;
+	}
 }
 
 .error-banner {
