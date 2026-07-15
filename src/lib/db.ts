@@ -318,3 +318,36 @@ export async function setSegmentTags(
 		);
 	}
 }
+
+export async function updateProject(
+	id: number,
+	input: { name: string; color: string },
+): Promise<void> {
+	const conn = await db();
+	const res = await conn.execute(
+		"UPDATE project SET name = ?, color = ? WHERE id = ?;",
+		[input.name.trim(), input.color, id],
+	);
+	if (res.rowsAffected === 0) {
+		throw new Error("Project not found.");
+	}
+}
+
+export async function setProjectTags(
+	projectId: number,
+	tagNames: string[],
+): Promise<void> {
+	const conn = await db();
+	await conn.execute("DELETE FROM project_tag WHERE project_id = ?;", [
+		projectId,
+	]);
+	for (const raw of tagNames) {
+		const norm = normalizeTag(raw);
+		if (!norm) continue;
+		const tagId = await ensureTag(norm);
+		await conn.execute(
+			"INSERT OR IGNORE INTO project_tag (project_id, tag_id) VALUES (?, ?);",
+			[projectId, tagId],
+		);
+	}
+}
