@@ -1,6 +1,49 @@
 import { useStore } from "../lib/store.tsx";
 import "./FilterBar.css";
 
+function FilterChipGroup<T extends string | number>({
+	label,
+	items,
+	selected,
+	onToggle,
+}: {
+	label: string;
+	items: { value: T; label?: string; color?: string }[];
+	selected: Set<T>;
+	onToggle: (s: Set<T>) => void;
+}) {
+	return (
+		<div className="filter-group">
+			<span className="filter-label">{label}</span>
+			{items.length === 0 ? (
+				<span className="filter-label none">none yet</span>
+			) : (
+				items.map((item) => {
+					const on = selected.has(item.value);
+					return (
+						<button
+							key={item.value}
+							type="button"
+							className={`chip-filter${on ? " active" : ""}`}
+							onClick={() => {
+								const next = new Set(selected);
+								if (on) next.delete(item.value);
+								else next.add(item.value);
+								onToggle(next);
+							}}
+						>
+							{item.color && (
+								<span className="dot" style={{ background: item.color }} />
+							)}
+							{item.label ?? item.value}
+						</button>
+					);
+				})
+			)}
+		</div>
+	);
+}
+
 export function FilterBar({
 	filterProjects,
 	setFilterProjects,
@@ -28,78 +71,28 @@ export function FilterBar({
 
 	return (
 		<div className="filter-bar">
-			<div className="filter-group">
-				<span className="filter-label">Project</span>
-				{activeProjects.map((p) => {
-					const on = filterProjects.has(p.id);
-					return (
-						<button
-							key={p.id}
-							type="button"
-							className={`chip-filter${on ? " active" : ""}`}
-							onClick={() => {
-								const next = new Set(filterProjects);
-								if (on) next.delete(p.id);
-								else next.add(p.id);
-								setFilterProjects(next);
-							}}
-						>
-							<span className="dot" style={{ background: p.color }} />
-							{p.name}
-						</button>
-					);
-				})}
-			</div>
-			<div className="filter-group">
-				<span className="filter-label">Segment tag</span>
-				{availableTags.length === 0 ? (
-					<span className="filter-label none">none yet</span>
-				) : (
-					availableTags.map((t) => {
-						const on = filterTags.has(t);
-						return (
-							<button
-								key={t}
-								type="button"
-								className={`chip-filter${on ? " active" : ""}`}
-								onClick={() => {
-									const next = new Set(filterTags);
-									if (on) next.delete(t);
-									else next.add(t);
-									setFilterTags(next);
-								}}
-							>
-								#{t}
-							</button>
-						);
-					})
-				)}
-			</div>
-			<div className="filter-group">
-				<span className="filter-label">Project tag</span>
-				{availableProjectTags.length === 0 ? (
-					<span className="filter-label none">none yet</span>
-				) : (
-					availableProjectTags.map((t) => {
-						const on = filterProjectTags.has(t);
-						return (
-							<button
-								key={t}
-								type="button"
-								className={`chip-filter${on ? " active" : ""}`}
-								onClick={() => {
-									const next = new Set(filterProjectTags);
-									if (on) next.delete(t);
-									else next.add(t);
-									setFilterProjectTags(next);
-								}}
-							>
-								#{t}
-							</button>
-						);
-					})
-				)}
-			</div>
+			<FilterChipGroup
+				label="Project"
+				items={activeProjects.map((p) => ({
+					value: p.id,
+					label: p.name,
+					color: p.color,
+				}))}
+				selected={filterProjects}
+				onToggle={setFilterProjects}
+			/>
+			<FilterChipGroup
+				label="Segment tag"
+				items={availableTags.map((t) => ({ value: t, label: `#${t}` }))}
+				selected={filterTags}
+				onToggle={setFilterTags}
+			/>
+			<FilterChipGroup
+				label="Project tag"
+				items={availableProjectTags.map((t) => ({ value: t, label: `#${t}` }))}
+				selected={filterProjectTags}
+				onToggle={setFilterProjectTags}
+			/>
 			{anyActive && (
 				<button
 					type="button"

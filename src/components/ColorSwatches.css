@@ -1,0 +1,17 @@
+.swatches {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.swatch {
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	border: 2px solid transparent;
+	cursor: pointer;
+}
+
+.swatch.selected {
+	border-color: var(--text-hi);
+}

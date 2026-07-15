@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { useStore } from "../lib/store.tsx";
-import { matchProjectTags } from "../lib/project-filter.ts";
 import { ActiveCard } from "./ActiveCard.tsx";
 import { EntryList } from "./EntryList.tsx";
 import { FilterBar } from "./FilterBar.tsx";
@@ -26,19 +25,11 @@ export function Main({
 		new Set(),
 	);
 
-	const availableProjectTags = useMemo(() => {
+	const { availableProjectTags, projectTagsById } = useMemo(() => {
 		const all = [...activeProjects, ...archivedProjects];
-		const set = new Set<string>();
-		for (const p of all) for (const t of p.tags) set.add(t);
-		return [...set].sort();
-	}, [activeProjects, archivedProjects]);
-
-	const projectTagsById = useMemo(() => {
-		const map = new Map<number, string[]>();
-		for (const p of [...activeProjects, ...archivedProjects]) {
-			map.set(p.id, p.tags);
-		}
-		return map;
+		const tags = [...new Set(all.flatMap((p) => p.tags))].sort();
+		const byId = new Map(all.map((p) => [p.id, p.tags]));
+		return { availableProjectTags: tags, projectTagsById: byId };
 	}, [activeProjects, archivedProjects]);
 
 	const availableSegmentTags = useMemo(() => {
@@ -52,7 +43,9 @@ export function Main({
 			todaySegments.filter((e) =>
 				(filterProjects.size === 0 || filterProjects.has(e.project_id)) &&
 				(filterTags.size === 0 || e.tags.some((t) => filterTags.has(t))) &&
-				matchProjectTags(e.project_id, filterProjectTags, projectTagsById),
+				(filterProjectTags.size === 0 ||
+					(projectTagsById.get(e.project_id) ?? [])
+						.some((t) => filterProjectTags.has(t))),
 			),
 		[
 			todaySegments,

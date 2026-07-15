@@ -1,0 +1,87 @@
+.tag-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	margin-bottom: 20px;
+}
+
+.tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: var(--ink);
+	color: var(--panel);
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 11.5px;
+	padding: 4px 9px 4px 10px;
+	border-radius: 20px;
+}
+
+.tag button {
+	background: none;
+	border: none;
+	color: var(--panel);
+	opacity: 0.55;
+	cursor: pointer;
+	font-size: 12px;
+	padding: 0;
+}
+
+.tag button:hover {
+	opacity: 1;
+}
+
+.tag-input-wrap {
+	position: relative;
+	min-width: 140px;
+}
+
+.tag-input {
+	border: none;
+	background: transparent;
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 12.5px;
+	color: var(--ink);
+	padding: 5px 4px;
+	min-width: 110px;
+	width: 100%;
+}
+
+.tag-dropdown {
+	position: absolute;
+	top: calc(100% + 4px);
+	left: 0;
+	min-width: 160px;
+	margin: 0;
+	padding: 4px 0;
+	list-style: none;
+	background: #fff;
+	color: var(--ink);
+	border: 1px solid var(--panel-edge);
+	border-radius: 7px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+	max-height: 220px;
+	overflow-y: auto;
+	z-index: 10;
+}
+
+.tag-dropdown li {
+	padding: 6px 12px;
+	cursor: pointer;
+	font-size: 12.5px;
+}
+
+.tag-dropdown li:hover,
+.tag-dropdown li.highlighted {
+	background: var(--brass-dim);
+	color: #fff;
+}
+
+.tag-input:focus {
+	outline: none;
+}
+
+.tag-input::placeholder {
+	color: #9a9484;
+}
