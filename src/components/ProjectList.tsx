@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { archiveProject, createProject, updateProject } from "../lib/db.ts";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { archiveProject, createProject, setProjectTags, updateProject } from "../lib/db.ts";
 import { useStore } from "../lib/store.tsx";
 import { minsToLabel } from "../lib/time.ts";
 import type { Project, ProjectTotal } from "../lib/types.ts";
@@ -21,13 +21,17 @@ export function ProjectList({
 	selectedProjectId: number | null;
 	onSelectProject: (id: number) => void;
 }) {
-	const { activeProjects, archivedProjects, todayTotals, refresh } = useStore();
+	const { activeProjects, archivedProjects, todayTotals, allTags, refresh } = useStore();
 	const [adding, setAdding] = useState(false);
 	const [name, setName] = useState("");
 	const [color, setColor] = useState(SWATCHES[0]);
 	const [editingId, setEditingId] = useState<number | null>(null);
 	const [editName, setEditName] = useState("");
 	const [editColor, setEditColor] = useState(SWATCHES[0]);
+	const [editTags, setEditTags] = useState<string[]>([]);
+	const [editTagDraft, setEditTagDraft] = useState("");
+	const [editTagOpen, setEditTagOpen] = useState(false);
+	const [editTagHighlight, setEditTagHighlight] = useState(-1);
 
 	async function submit(e: FormEvent) {
 		e.preventDefault();
@@ -49,6 +53,10 @@ export function ProjectList({
 		setEditingId(p.id);
 		setEditName(p.name);
 		setEditColor(p.color);
+		setEditTags([...p.tags]);
+		setEditTagDraft("");
+		setEditTagOpen(false);
+		setEditTagHighlight(-1);
 	}
 
 	async function saveEdit(id: number) {
@@ -57,9 +65,37 @@ export function ProjectList({
 			return;
 		}
 		await updateProject(id, { name: editName, color: editColor });
+		await setProjectTags(id, editTags);
 		setEditingId(null);
 		await refresh();
 	}
+
+	const filteredEditTags = useMemo(() => {
+		const q = editTagDraft.trim().toLowerCase();
+		const unused = allTags.filter((t) => !editTags.includes(t));
+		if (!q) return unused;
+		return unused.filter((t) => t.toLowerCase().includes(q));
+	}, [allTags, editTags, editTagDraft]);
+
+	function addEditTag(name: string) {
+		const norm = name.trim().toLowerCase();
+		if (!norm || editTags.includes(norm)) {
+			setEditTagDraft("");
+			setEditTagOpen(false);
+			return;
+		}
+		setEditTags([...editTags, norm]);
+		setEditTagDraft("");
+		setEditTagOpen(false);
+	}
+
+	function removeEditTag(i: number) {
+		setEditTags(editTags.filter((_, idx) => idx !== i));
+	}
+
+	useEffect(() => {
+		setEditTagHighlight(-1);
+	}, [editTagDraft, allTags, editTags]);
 
 	function item(p: Project) {
 		const isActive = p.id === selectedProjectId;
@@ -92,6 +128,80 @@ export function ProjectList({
 								aria-label={`color ${s}`}
 							/>
 						))}
+					</div>
+					<div className="tag-row">
+						{editTags.map((t, i) => (
+							<span className="tag" key={`${t}-${i}`}>
+								{t}
+								<button
+									type="button"
+									onClick={(e) => {
+										e.stopPropagation();
+										removeEditTag(i);
+									}}
+								>
+									×
+								</button>
+							</span>
+						))}
+						<div className="tag-input-wrap">
+							<input
+								className="tag-input"
+								type="text"
+								placeholder="+ add tag, press Enter"
+								value={editTagDraft}
+								onClick={(e) => e.stopPropagation()}
+								onChange={(e) => {
+									setEditTagDraft(e.currentTarget.value);
+									setEditTagOpen(true);
+								}}
+								onFocus={() => setEditTagOpen(true)}
+								onBlur={() => setEditTagOpen(false)}
+								onKeyDown={(e) => {
+									if (e.key === "Enter") {
+										e.preventDefault();
+										e.stopPropagation();
+										if (
+											editTagOpen &&
+											editTagHighlight >= 0 &&
+											filteredEditTags[editTagHighlight]
+										) {
+											addEditTag(filteredEditTags[editTagHighlight]);
+										} else {
+											addEditTag(editTagDraft);
+										}
+									} else if (e.key === "ArrowDown") {
+										e.preventDefault();
+										if (!editTagOpen) setEditTagOpen(true);
+										setEditTagHighlight((h) =>
+											Math.min(h + 1, filteredEditTags.length - 1),
+										);
+									} else if (e.key === "ArrowUp") {
+										e.preventDefault();
+										setEditTagHighlight((h) => Math.max(h - 1, -1));
+									} else if (e.key === "Escape") {
+										setEditTagOpen(false);
+									}
+								}}
+							/>
+							{editTagOpen && filteredEditTags.length > 0 && (
+								<ul className="tag-dropdown">
+									{filteredEditTags.map((t, i) => (
+										<li
+											key={t}
+											className={editTagHighlight === i ? "highlighted" : ""}
+											onMouseDown={(e) => e.preventDefault()}
+											onClick={(e) => {
+												e.stopPropagation();
+												addEditTag(t);
+											}}
+										>
+											{t}
+										</li>
+									))}
+								</ul>
+							)}
+						</div>
 					</div>
 					<div className="add-actions">
 						<button
