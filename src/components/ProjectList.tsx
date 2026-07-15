@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { archiveProject, createProject } from "../lib/db.ts";
+import { archiveProject, createProject, updateProject } from "../lib/db.ts";
 import { useStore } from "../lib/store.tsx";
 import { minsToLabel } from "../lib/time.ts";
 import type { Project, ProjectTotal } from "../lib/types.ts";
@@ -25,6 +25,9 @@ export function ProjectList({
 	const [adding, setAdding] = useState(false);
 	const [name, setName] = useState("");
 	const [color, setColor] = useState(SWATCHES[0]);
+	const [editingId, setEditingId] = useState<number | null>(null);
+	const [editName, setEditName] = useState("");
+	const [editColor, setEditColor] = useState(SWATCHES[0]);
 
 	async function submit(e: FormEvent) {
 		e.preventDefault();
@@ -42,8 +45,79 @@ export function ProjectList({
 		await refresh();
 	}
 
+	function startEdit(p: Project) {
+		setEditingId(p.id);
+		setEditName(p.name);
+		setEditColor(p.color);
+	}
+
+	async function saveEdit(id: number) {
+		if (!editName.trim()) {
+			setEditingId(null);
+			return;
+		}
+		await updateProject(id, { name: editName, color: editColor });
+		setEditingId(null);
+		await refresh();
+	}
+
 	function item(p: Project) {
 		const isActive = p.id === selectedProjectId;
+		if (editingId === p.id) {
+			return (
+				<li
+					key={p.id}
+					className={`project-item editing${isActive ? " active" : ""}`}
+					onClick={() => onSelectProject(p.id)}
+				>
+					<input
+						autoFocus
+						type="text"
+						placeholder="Project name"
+						value={editName}
+						onChange={(e) => setEditName(e.currentTarget.value)}
+						onClick={(e) => e.stopPropagation()}
+					/>
+					<div className="swatches">
+						{SWATCHES.map((s) => (
+							<button
+								key={s}
+								type="button"
+								className={`swatch${s === editColor ? " selected" : ""}`}
+								style={{ background: s }}
+								onClick={(e) => {
+									e.stopPropagation();
+									setEditColor(s);
+								}}
+								aria-label={`color ${s}`}
+							/>
+						))}
+					</div>
+					<div className="add-actions">
+						<button
+							type="button"
+							className="btn-save"
+							onClick={(e) => {
+								e.stopPropagation();
+								void saveEdit(p.id);
+							}}
+						>
+							Save
+						</button>
+						<button
+							type="button"
+							className="btn-cancel"
+							onClick={(e) => {
+								e.stopPropagation();
+								setEditingId(null);
+							}}
+						>
+							Cancel
+						</button>
+					</div>
+				</li>
+			);
+		}
 		return (
 			<li
 				key={p.id}
@@ -64,6 +138,17 @@ export function ProjectList({
 						}}
 					>
 						{p.archived_at == null ? "×" : "↺"}
+					</button>
+					<button
+						className="archive-toggle edit-toggle"
+						type="button"
+						title="Edit project"
+						onClick={(e) => {
+							e.stopPropagation();
+							startEdit(p);
+						}}
+					>
+						✎
 					</button>
 				</div>
 				{p.tags.length > 0 && (
