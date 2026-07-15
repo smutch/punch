@@ -50,21 +50,31 @@ export function ProjectList({
 				className={`project-item${isActive ? " active" : ""}`}
 				onClick={() => onSelectProject(p.id)}
 			>
-				<span className="dot" style={{ background: p.color }} />
-				<span className="name">{p.name}</span>
-				{p.tags.map((tag) => (<span className="tag" key={`${p.id}-${tag}`}>#{tag}</span>))}
-				<span className="hrs">{minsToLabel(minsFor(todayTotals, p.id))}</span>
-				<button
-					className="archive-toggle"
-					type="button"
-					title={p.archived_at == null ? "Archive project" : "Restore project"}
-					onClick={(e) => {
-						e.stopPropagation();
-						void toggleArchive(p);
-					}}
-				>
-					{p.archived_at == null ? "×" : "↺"}
-				</button>
+				<div className="project-item-row1">
+					<span className="dot" style={{ background: p.color }} />
+					<span className="name">{p.name}</span>
+					<span className="hrs">{minsToLabel(minsFor(todayTotals, p.id))}</span>
+					<button
+						className="archive-toggle"
+						type="button"
+						title={p.archived_at == null ? "Archive project" : "Restore project"}
+						onClick={(e) => {
+							e.stopPropagation();
+							void toggleArchive(p);
+						}}
+					>
+						{p.archived_at == null ? "×" : "↺"}
+					</button>
+				</div>
+				{p.tags.length > 0 && (
+					<div className="project-tags">
+						{p.tags.map((tag) => (
+							<span className="tag" key={`${p.id}-${tag}`}>
+								#{tag}
+							</span>
+						))}
+					</div>
+				)}
 			</li>
 		);
 	}

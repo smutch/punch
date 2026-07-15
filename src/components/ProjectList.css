@@ -18,13 +18,27 @@
 
 .project-item {
 	display: flex;
-	align-items: center;
-	gap: 10px;
+	flex-direction: column;
+	gap: 0;
 	padding: 11px 12px;
 	cursor: pointer;
 	border-bottom: 1px solid var(--graphite-light);
 	font-size: 14px;
 	transition: background 0.15s ease;
+}
+
+.project-item-row1 {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+}
+
+.project-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-top: 6px;
 }
 
 .project-item:last-child {
