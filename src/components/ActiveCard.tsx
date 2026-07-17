@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
-	createTask,
 	listSegmentTagsForActiveProjects,
 	listTasksForProject,
 	punchIn,
 	punchOut,
+	resolveOrCreateTask,
 	setSegmentTags,
 	updateRunningSegment,
 } from "../lib/db.ts";
@@ -32,7 +32,7 @@ export function ActiveCard({
 	const [taskOpen, setTaskOpen] = useState(false);
 	const [taskHighlight, setTaskHighlight] = useState(-1);
 
-	const projectId = running ? openSegment!.project_id : draftProjectId;
+	const projectId = openSegment ? openSegment.project_id : draftProjectId;
 	const color =
 		activeProjects.find((p) => p.id === projectId)?.color ?? "var(--brass)";
 
@@ -81,13 +81,6 @@ export function ActiveCard({
 		return () => clearInterval(id);
 	}, [openSegment]);
 
-	const matchingTaskId = useMemo(() => {
-		const exact = tasks.find(
-			(t) => t.name.toLowerCase() === taskText.trim().toLowerCase(),
-		);
-		return exact?.id ?? null;
-	}, [tasks, taskText]);
-
 	const filteredTasks = useMemo(() => {
 		const q = taskText.trim().toLowerCase();
 		if (!q) return tasks;
@@ -120,14 +113,9 @@ export function ActiveCard({
 
 	async function commitTask() {
 		if (!running || !openSegment || projectId == null) return;
-		let taskId = matchingTaskId;
-		if (!taskId && taskText.trim()) {
-			taskId = await createTask(projectId, taskText.trim());
-		}
-		if (taskId != null || taskText.trim() === "") {
-			await updateRunningSegment(openSegment.id, projectId, taskId);
-			await refresh();
-		}
+		const taskId = await resolveOrCreateTask(projectId, taskText, tasks);
+		await updateRunningSegment(openSegment.id, projectId, taskId);
+		await refresh();
 	}
 
 	async function commitTaskId(taskId: number | null) {
@@ -151,11 +139,12 @@ export function ActiveCard({
 			return;
 		}
 		if (!draftProjectId) return;
-		let resolvedTaskId = matchingTaskId;
-		if (!resolvedTaskId && taskText.trim()) {
-			resolvedTaskId = await createTask(draftProjectId, taskText.trim());
-		}
-		const segId = await punchIn(draftProjectId, resolvedTaskId ?? null);
+		const resolvedTaskId = await resolveOrCreateTask(
+			draftProjectId,
+			taskText,
+			tasks,
+		);
+		const segId = await punchIn(draftProjectId, resolvedTaskId);
 		if (tags.length) {
 			await setSegmentTags(segId, tags);
 		}
