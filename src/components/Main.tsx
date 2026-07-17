@@ -1,5 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useSegmentFilters } from "../lib/useSegmentFilters.ts";
 import { useStore } from "../lib/store.tsx";
+import { totalMins } from "../lib/time.ts";
 import { ActiveCard } from "./ActiveCard.tsx";
 import { EntryList } from "./EntryList.tsx";
 import { FilterBar } from "./FilterBar.tsx";
@@ -13,53 +15,24 @@ export function Main({
 	draftProjectId: number | null;
 	setDraftProjectId: (id: number | null) => void;
 }) {
+	const { activeProjects, archivedProjects, todaySegments, openSegment } =
+		useStore();
+	const allProjects = useMemo(
+		() => [...activeProjects, ...archivedProjects],
+		[activeProjects, archivedProjects],
+	);
 	const {
-		activeProjects,
-		archivedProjects,
-		todaySegments,
-		openSegment,
-	} = useStore();
-	const [filterProjects, setFilterProjects] = useState<Set<number>>(new Set());
-	const [filterTags, setFilterTags] = useState<Set<string>>(new Set());
-	const [filterProjectTags, setFilterProjectTags] = useState<Set<string>>(
-		new Set(),
-	);
-
-	const { availableProjectTags, projectTagsById } = useMemo(() => {
-		const all = [...activeProjects, ...archivedProjects];
-		const tags = [...new Set(all.flatMap((p) => p.tags))].sort();
-		const byId = new Map(all.map((p) => [p.id, p.tags]));
-		return { availableProjectTags: tags, projectTagsById: byId };
-	}, [activeProjects, archivedProjects]);
-
-	const availableSegmentTags = useMemo(() => {
-		const set = new Set<string>();
-		for (const e of todaySegments) for (const t of e.tags) set.add(t);
-		return [...set].sort();
-	}, [todaySegments]);
-
-	const filtered = useMemo(
-		() =>
-			todaySegments.filter((e) =>
-				(filterProjects.size === 0 || filterProjects.has(e.project_id)) &&
-				(filterTags.size === 0 || e.tags.some((t) => filterTags.has(t))) &&
-				(filterProjectTags.size === 0 ||
-					(projectTagsById.get(e.project_id) ?? [])
-						.some((t) => filterProjectTags.has(t))),
-			),
-		[
-			todaySegments,
-			filterProjects,
-			filterTags,
-			filterProjectTags,
-			projectTagsById,
-		],
-	);
-
-	const totalMins = filtered.reduce(
-		(a, e) => a + (e.end_timestamp - e.start_timestamp) / 60,
-		0,
-	);
+		filterProjects,
+		setFilterProjects,
+		filterTags,
+		setFilterTags,
+		filterProjectTags,
+		setFilterProjectTags,
+		availableProjectTags,
+		availableSegmentTags,
+		filtered,
+		anyActive,
+	} = useSegmentFilters(todaySegments, allProjects);
 
 	return (
 		<div>
@@ -67,14 +40,7 @@ export function Main({
 				draftProjectId={openSegment ? openSegment.project_id : draftProjectId}
 				setDraftProjectId={setDraftProjectId}
 			/>
-			<LogHeader
-				totalMins={totalMins}
-				filtered={
-					filterProjects.size > 0 ||
-					filterTags.size > 0 ||
-					filterProjectTags.size > 0
-				}
-			/>
+			<LogHeader totalMins={totalMins(filtered)} filtered={anyActive} />
 			<FilterBar
 				filterProjects={filterProjects}
 				setFilterProjects={setFilterProjects}
