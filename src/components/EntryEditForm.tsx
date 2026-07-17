@@ -1,9 +1,9 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import {
 	createSegment,
-	createTask,
 	deleteSegment,
 	listTasksForProject,
+	resolveOrCreateTask,
 	updateSegment,
 } from "../lib/db.ts";
 import { useStore } from "../lib/store.tsx";
@@ -87,13 +87,7 @@ export function EntryEditForm({
 			return;
 		}
 		setErr(null);
-		const exact = tasks.find(
-			(t) => t.name.toLowerCase() === taskText.trim().toLowerCase(),
-		);
-		let taskId: number | null = exact?.id ?? null;
-		if (!taskId && taskText.trim()) {
-			taskId = await createTask(projectId, taskText.trim());
-		}
+		const taskId = await resolveOrCreateTask(projectId, taskText, tasks);
 		if (entry) {
 			await updateSegment(entry.id, {
 				projectId,
