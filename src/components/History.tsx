@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSegmentsByRange } from "../lib/db.ts";
+import { useSegmentFilters } from "../lib/useSegmentFilters.ts";
 import { useStore } from "../lib/store.tsx";
 import {
 	aggregateByProject,
@@ -7,6 +8,7 @@ import {
 	DAY,
 	fromLocalDateInput,
 	toLocalDateInput,
+	totalMins,
 	weekBounds,
 } from "../lib/time.ts";
 import type { SegmentRow } from "../lib/types.ts";
@@ -24,11 +26,6 @@ export function History() {
 		toLocalDateInput(Math.floor(Date.now() / 1000)),
 	);
 	const [rangeSegments, setRangeSegments] = useState<SegmentRow[]>([]);
-	const [filterProjects, setFilterProjects] = useState<Set<number>>(new Set());
-	const [filterTags, setFilterTags] = useState<Set<string>>(new Set());
-	const [filterProjectTags, setFilterProjectTags] = useState<Set<string>>(
-		new Set(),
-	);
 	const [showArchived, setShowArchived] = useState(false);
 	const [editingId, setEditingId] = useState<number | "new" | null>(null);
 
@@ -51,49 +48,25 @@ export function History() {
 		[showArchived, activeProjects, archivedProjects],
 	);
 
-	const projectTagsById = useMemo(() => {
-		const m = new Map<number, string[]>();
-		for (const p of chipProjects) m.set(p.id, p.tags);
-		return m;
-	}, [chipProjects]);
-
-	const availableProjectTags = useMemo(
-		() => [...new Set(chipProjects.flatMap((p) => p.tags))].sort(),
-		[chipProjects],
-	);
-
-	const availableSegmentTags = useMemo(() => {
-		const s = new Set<string>();
-		for (const e of rangeSegments) for (const t of e.tags) s.add(t);
-		return [...s].sort();
-	}, [rangeSegments]);
-
-	const filtered = useMemo(() => {
+	const visibleSegments = useMemo(() => {
+		if (showArchived) return rangeSegments;
 		const archivedIds = new Set(archivedProjects.map((p) => p.id));
-		return rangeSegments.filter(
-			(e) =>
-				(filterProjects.size === 0 || filterProjects.has(e.project_id)) &&
-				(filterTags.size === 0 || e.tags.some((t) => filterTags.has(t))) &&
-				(filterProjectTags.size === 0 ||
-					(projectTagsById.get(e.project_id) ?? []).some((t) =>
-						filterProjectTags.has(t),
-					)) &&
-				(showArchived || !archivedIds.has(e.project_id)),
-		);
-	}, [
-		rangeSegments,
-		filterProjects,
-		filterTags,
-		filterProjectTags,
-		projectTagsById,
-		showArchived,
-		archivedProjects,
-	]);
+		return rangeSegments.filter((e) => !archivedIds.has(e.project_id));
+	}, [rangeSegments, showArchived, archivedProjects]);
 
-	const totalMins = filtered.reduce(
-		(a, e) => a + (e.end_timestamp - e.start_timestamp) / 60,
-		0,
-	);
+	const {
+		filterProjects,
+		setFilterProjects,
+		filterTags,
+		setFilterTags,
+		filterProjectTags,
+		setFilterProjectTags,
+		availableProjectTags,
+		availableSegmentTags,
+		filtered,
+		anyActive,
+	} = useSegmentFilters(visibleSegments, chipProjects);
+
 	const projectAgg = useMemo(() => aggregateByProject(filtered), [filtered]);
 	const tagAgg = useMemo(() => aggregateByTag(filtered), [filtered]);
 
@@ -122,7 +95,7 @@ export function History() {
 				}}
 				showArchived={showArchived}
 				setShowArchived={setShowArchived}
-				totalMins={totalMins}
+				totalMins={totalMins(filtered)}
 				entries={filtered.length}
 				projectAgg={projectAgg}
 				tagAgg={tagAgg}
@@ -149,17 +122,13 @@ export function History() {
 						<span className="history-count">{filtered.length} entries</span>
 					</div>
 					<div className="history-list">
-						{filtered.length === 0 &&
-							editingId !== "new" &&
-							(filterProjects.size === 0 &&
-							filterTags.size === 0 &&
-							filterProjectTags.size === 0 ? (
-								<div className="empty-hint">No entries in this range.</div>
-							) : (
-								<div className="empty-hint">
-									No entries match the selected filters.
-								</div>
-							))}
+						{filtered.length === 0 && editingId !== "new" && (
+							<div className="empty-hint">
+								{anyActive
+									? "No entries match the selected filters."
+									: "No entries in this range."}
+							</div>
+						)}
 						{filtered.map((e) =>
 							editingId === e.id ? (
 								<EntryEditForm
