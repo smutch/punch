@@ -4,6 +4,7 @@ import { useStore } from "../lib/store.tsx";
 import {
 	aggregateByProject,
 	aggregateByTag,
+	DAY,
 	fromLocalDateInput,
 	toLocalDateInput,
 	weekBounds,
@@ -13,8 +14,6 @@ import { EntryEditForm } from "./EntryEditForm.tsx";
 import { HistoryRow } from "./HistoryRow.tsx";
 import { HistorySidebar } from "./HistorySidebar.tsx";
 import "./History.css";
-
-const DAY = 86400;
 
 export function History() {
 	const { activeProjects, archivedProjects } = useStore();
@@ -107,7 +106,7 @@ export function History() {
 		: Math.floor(Date.now() / 1000);
 
 	const onMutated = useCallback(() => {
-		void refreshHistory();
+		return refreshHistory();
 	}, [refreshHistory]);
 
 	return (
@@ -150,13 +149,17 @@ export function History() {
 						<span className="history-count">{filtered.length} entries</span>
 					</div>
 					<div className="history-list">
-						{filterProjects.size === 0 &&
+						{filtered.length === 0 &&
+							editingId !== "new" &&
+							(filterProjects.size === 0 &&
 							filterTags.size === 0 &&
-							filterProjectTags.size === 0 &&
-							filtered.length === 0 &&
-							editingId !== "new" && (
+							filterProjectTags.size === 0 ? (
 								<div className="empty-hint">No entries in this range.</div>
-							)}
+							) : (
+								<div className="empty-hint">
+									No entries match the selected filters.
+								</div>
+							))}
 						{filtered.map((e) =>
 							editingId === e.id ? (
 								<EntryEditForm

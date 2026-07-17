@@ -48,3 +48,8 @@
 	border-color: var(--brass-dim);
 	color: var(--text-hi);
 }
+
+.preset-group button:focus-visible {
+	outline: 2px solid var(--brass);
+	outline-offset: 2px;
+}

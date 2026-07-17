@@ -1,4 +1,4 @@
-import { monthBounds, toLocalDateInput, weekBounds } from "../lib/time.ts";
+import { DAY, monthBounds, toLocalDateInput, weekBounds } from "../lib/time.ts";
 import "./DateRangeBar.css";
 
 export function DateRangeBar({
@@ -14,10 +14,6 @@ export function DateRangeBar({
 	onTo: (s: string) => void;
 	onPreset: (from: string, to: string) => void;
 }) {
-	const now = new Date();
-	const today = toLocalDateInput(Math.floor(now.getTime() / 1000));
-	const wb = weekBounds(now);
-	const mb = monthBounds(now);
 	return (
 		<div className="date-range-bar">
 			<label className="dr-field">
@@ -37,23 +33,35 @@ export function DateRangeBar({
 				/>
 			</label>
 			<div className="preset-group">
-				<button type="button" onClick={() => onPreset(today, today)}>
+				<button
+					type="button"
+					onClick={() => {
+						const today = toLocalDateInput(Math.floor(Date.now() / 1000));
+						onPreset(today, today);
+					}}
+				>
 					Today
 				</button>
 				<button
 					type="button"
-					onClick={() => onPreset(toLocalDateInput(wb.start), today)}
+					onClick={() => {
+						const now = new Date();
+						const today = toLocalDateInput(Math.floor(now.getTime() / 1000));
+						const wb = weekBounds(now);
+						onPreset(toLocalDateInput(wb.start), today);
+					}}
 				>
 					Week
 				</button>
 				<button
 					type="button"
-					onClick={() =>
+					onClick={() => {
+						const mb = monthBounds(new Date());
 						onPreset(
 							toLocalDateInput(mb.start),
-							toLocalDateInput(mb.end - 86400),
-						)
-					}
+							toLocalDateInput(mb.end - DAY),
+						);
+					}}
 				>
 					Month
 				</button>

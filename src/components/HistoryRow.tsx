@@ -38,8 +38,8 @@ export function HistoryRow({
 				{entry.task_name ? ` · ${entry.task_name}` : ""}
 			</span>
 			<span className="hrow-tags">
-				{shown.map((t) => (
-					<span className="tag" key={t}>
+				{shown.map((t, i) => (
+					<span className="tag" key={`${t}-${i}`}>
 						{t}
 					</span>
 				))}

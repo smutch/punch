@@ -1,6 +1,6 @@
 import type { SegmentRow } from "./types.ts";
 
-const DAY = 86400;
+export const DAY = 86400;
 
 export function fmtDuration(totalSeconds: number): string {
 	const s = Math.max(0, Math.floor(totalSeconds));
