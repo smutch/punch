@@ -16,7 +16,7 @@ export function Sidebar({
 	const allProjects = [...activeProjects, ...archivedProjects];
 	const lifetimeMax = Math.max(60, ...lifetimeTotals.map((t) => t.mins ?? 0));
 	return (
-		<div>
+		<div className="today-sidebar">
 			<p className="ledger-title">Projects</p>
 			<ProjectList
 				selectedProjectId={selectedProjectId}

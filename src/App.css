@@ -40,7 +40,7 @@ body {
 
 .layout {
 	display: grid;
-	grid-template-columns: 220px 1fr;
+	grid-template-columns: 320px 1fr;
 	gap: 22px;
 }
 
@@ -48,8 +48,8 @@ body {
 	.layout {
 		grid-template-columns: 1fr;
 	}
-	.main {
-		order: -1;
+	.today-sidebar {
+		order: 1;
 	}
 }
 
