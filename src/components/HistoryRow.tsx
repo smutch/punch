@@ -17,10 +17,6 @@ export function HistoryRow({
 }) {
 	const d = new Date(entry.start_timestamp * 1000);
 	const dateStr = `${MON[d.getMonth()]} ${d.getDate()}`;
-	const mins = Math.max(
-		0,
-		Math.round((entry.end_timestamp - entry.start_timestamp) / 60),
-	);
 	const shown = entry.tags.slice(0, 3);
 	const extra = entry.tags.length - shown.length;
 	return (
@@ -49,7 +45,9 @@ export function HistoryRow({
 					</span>
 				)}
 			</span>
-			<span className="hrow-dur">{minsToLabel(mins)}</span>
+			<span className="hrow-dur">
+				{minsToLabel((entry.end_timestamp - entry.start_timestamp) / 60)}
+			</span>
 		</div>
 	);
 }

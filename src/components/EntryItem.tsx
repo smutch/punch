@@ -10,10 +10,6 @@ export function EntryItem({
 	entry: SegmentRow;
 	onEdit: () => void;
 }) {
-	const mins = Math.max(
-		0,
-		Math.round((entry.end_timestamp - entry.start_timestamp) / 60),
-	);
 	return (
 		<div
 			className="stub"
@@ -38,7 +34,9 @@ export function EntryItem({
 				{toLocalHHMM(entry.start_timestamp)}–
 				{toLocalHHMM(entry.end_timestamp)}
 			</div>
-			<div className="stub-dur">{minsToLabel(mins)}</div>
+			<div className="stub-dur">
+				{minsToLabel((entry.end_timestamp - entry.start_timestamp) / 60)}
+			</div>
 		</div>
 	);
 }
