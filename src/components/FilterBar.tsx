@@ -1,4 +1,5 @@
 import { useStore } from "../lib/store.tsx";
+import type { Project } from "../lib/types.ts";
 import "./FilterBar.css";
 
 function FilterChipGroup<T extends string | number>({
@@ -45,6 +46,7 @@ function FilterChipGroup<T extends string | number>({
 }
 
 export function FilterBar({
+	projects,
 	filterProjects,
 	setFilterProjects,
 	filterTags,
@@ -54,6 +56,7 @@ export function FilterBar({
 	setFilterProjectTags,
 	availableProjectTags,
 }: {
+	projects?: Project[];
 	filterProjects: Set<number>;
 	setFilterProjects: (s: Set<number>) => void;
 	filterTags: Set<string>;
@@ -64,6 +67,11 @@ export function FilterBar({
 	availableProjectTags: string[];
 }) {
 	const { activeProjects } = useStore();
+	const projectItems = (projects ?? activeProjects).map((p) => ({
+		value: p.id,
+		label: p.name,
+		color: p.color,
+	}));
 	const anyActive =
 		filterProjects.size > 0 ||
 		filterTags.size > 0 ||
@@ -73,11 +81,7 @@ export function FilterBar({
 		<div className="filter-bar">
 			<FilterChipGroup
 				label="Project"
-				items={activeProjects.map((p) => ({
-					value: p.id,
-					label: p.name,
-					color: p.color,
-				}))}
+				items={projectItems}
 				selected={filterProjects}
 				onToggle={setFilterProjects}
 			/>
