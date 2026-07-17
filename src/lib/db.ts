@@ -223,6 +223,44 @@ export async function getTodaySegments(): Promise<SegmentRow[]> {
 	return rows.map(mapSegRow);
 }
 
+export async function getSegmentsByRange(
+	start: number,
+	end: number | null,
+): Promise<SegmentRow[]> {
+	const conn = await db();
+	const sql =
+		SEG_SQL +
+		" WHERE s.end_timestamp IS NOT NULL AND s.start_timestamp >= ?" +
+		(end == null ? "" : " AND s.start_timestamp < ?") +
+		" ORDER BY s.start_timestamp DESC;";
+	const rows = await conn.select<RawSeg[]>(
+		sql,
+		end == null ? [start] : [start, end],
+	);
+	return rows.map(mapSegRow);
+}
+
+export async function createSegment(input: {
+	projectId: number;
+	taskId: number | null;
+	start: number;
+	end: number;
+	tags: string[];
+}): Promise<number> {
+	if (!(input.end > input.start)) {
+		throw new Error("createSegment: end must be after start");
+	}
+	const conn = await db();
+	const res = await conn.execute(
+		"INSERT INTO segment (project_id, task_id, start_timestamp, end_timestamp) VALUES (?, ?, ?, ?);",
+		[input.projectId, input.taskId, input.start, input.end],
+	);
+	if (res.lastInsertId == null) throw new Error("createSegment: no insert id");
+	const id = res.lastInsertId;
+	await setSegmentTags(id, input.tags);
+	return id;
+}
+
 export async function getProjectTotals(
 	start: number,
 	end: number | null,
