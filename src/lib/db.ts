@@ -8,6 +8,7 @@ import type {
 	UpdateSegmentInput,
 } from "./types.ts";
 import { todayBounds } from "./time.ts";
+import { findTaskByName } from "./tasks.ts";
 
 const DB_URI = "sqlite:time-tracker.db";
 let dbPromise: Promise<Database> | null = null;
@@ -301,6 +302,18 @@ export async function createTask(
 	);
 	if (res.lastInsertId == null) throw new Error("createTask: no insert id");
 	return res.lastInsertId;
+}
+
+export async function resolveOrCreateTask(
+	projectId: number,
+	taskText: string,
+	tasks: Task[],
+): Promise<number | null> {
+	const trimmed = taskText.trim();
+	if (!trimmed) return null;
+	const existing = findTaskByName(tasks, trimmed);
+	if (existing) return existing.id;
+	return createTask(projectId, trimmed);
 }
 
 export async function listAllTags(): Promise<string[]> {
