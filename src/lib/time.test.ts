@@ -132,3 +132,13 @@ Deno.test("aggregateByTag ignores segments with no tags", () => {
 	const rows = [seg(1, 1, "P", "#000", 0, 3600, [])];
 	assertEquals(aggregateByTag(rows), []);
 });
+
+Deno.test("aggregateByProject clamps negative duration to zero via Math.max", () => {
+	const rows = [seg(1, 1, "P", "#000", 100, 40, [])];
+	assertEquals(aggregateByProject(rows), [{ projectId: 1, projectName: "P", color: "#000", mins: 0 }]);
+});
+
+Deno.test("aggregateByTag clamps negative duration to zero via Math.max", () => {
+	const rows = [seg(1, 1, "P", "#000", 100, 40, ["a"])];
+	assertEquals(aggregateByTag(rows), [{ tag: "a", mins: 0 }]);
+});

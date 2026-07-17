@@ -13,25 +13,27 @@ import {
 	toLocalDateInput,
 	toLocalHHMM,
 } from "../lib/time.ts";
-import type { SegmentRow, Task } from "../lib/types.ts";
+import type { Project, SegmentRow, Task } from "../lib/types.ts";
 import "./EntryEditForm.css";
 
 export function EntryEditForm({
 	entry,
 	defaultProjectId,
 	defaultDate,
+	projects,
 	onMutated,
 	onCancel,
 }: {
 	entry: SegmentRow | null;
 	defaultProjectId?: number;
 	defaultDate?: number;
+	projects?: Project[];
 	onMutated?: () => void;
 	onCancel: () => void;
 }) {
 	const { activeProjects, refresh } = useStore();
 	const [projectId, setProjectId] = useState<number>(
-		entry?.project_id ?? defaultProjectId ?? activeProjects[0]?.id ?? -1,
+		entry?.project_id ?? defaultProjectId ?? (projects ?? activeProjects)[0]?.id ?? -1,
 	);
 	const [tasks, setTasks] = useState<Task[]>([]);
 	const [taskText, setTaskText] = useState(entry?.task_name ?? "");
@@ -108,9 +110,10 @@ export function EntryEditForm({
 		onCancel();
 	}
 
+	const projectsList = projects ?? activeProjects;
 	const color = entry
 		? entry.project_color
-		: (activeProjects.find((p) => p.id === projectId)?.color ?? "#c79a44");
+		: (projectsList.find((p) => p.id === projectId)?.color ?? "#c79a44");
 
 	return (
 		<div
@@ -122,7 +125,7 @@ export function EntryEditForm({
 					value={projectId}
 					onChange={(e) => setProjectId(Number(e.currentTarget.value))}
 				>
-					{activeProjects.map((p) => (
+					{projectsList.map((p) => (
 						<option key={p.id} value={p.id}>
 							{p.name}
 						</option>

@@ -175,6 +175,7 @@ export function History({ view }: { view: "today" | "history" }) {
 						<EntryEditForm
 							key={e.id}
 							entry={e}
+							projects={chipProjects}
 							onMutated={onMutated}
 							onCancel={() => setEditingId(null)}
 						/>
@@ -191,6 +192,7 @@ export function History({ view }: { view: "today" | "history" }) {
 						entry={null}
 						defaultProjectId={createDefaultProject}
 						defaultDate={createDefaultDate}
+						projects={chipProjects}
 						onMutated={onMutated}
 						onCancel={() => setEditingId(null)}
 					/>
