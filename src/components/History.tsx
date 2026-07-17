@@ -54,6 +54,7 @@ export function History() {
 		return rangeSegments.filter((e) => !archivedIds.has(e.project_id));
 	}, [rangeSegments, showArchived, archivedProjects]);
 
+	// availableSegmentTags derives from visibleSegments when showArchived is off, so tags appearing only on archived-project segments are not offered as filter chips.
 	const {
 		filterProjects,
 		setFilterProjects,

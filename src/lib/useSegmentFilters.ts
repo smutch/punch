@@ -23,7 +23,9 @@ export function useSegmentFilters(segments: SegmentRow[], projects: Project[]) {
 
 	const availableSegmentTags = useMemo(() => {
 		const set = new Set<string>();
-		for (const e of segments) for (const t of e.tags) set.add(t);
+		for (const e of segments) {
+			for (const t of e.tags) set.add(t);
+		}
 		return [...set].sort();
 	}, [segments]);
 

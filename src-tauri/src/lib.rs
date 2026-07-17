@@ -9,6 +9,12 @@ pub fn run() {
         kind: MigrationKind::Up,
     }];
 
+    // Seed migration (version 2) runs only in debug builds so release binaries
+    // never inject fake demo data. Caveat: a database that was ever opened under
+    // a debug build has version 2 recorded in _sqlx_migrations; reopening that
+    // same DB under a release build will fail sqlx validation with VersionMissing(2).
+    // Fresh production installs are unaffected. To reuse a debug-seeded DB in a
+    // release build, reset the database.
     if cfg!(debug_assertions) {
         migrations.push(Migration {
             version: 2,
