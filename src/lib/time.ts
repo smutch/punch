@@ -101,6 +101,13 @@ export function aggregateByProject(
 	return [...map.values()].sort((a, b) => b.mins - a.mins);
 }
 
+export function totalMins(segments: SegmentRow[]): number {
+	return segments.reduce(
+		(sum, s) => sum + (s.end_timestamp - s.start_timestamp) / 60,
+		0,
+	);
+}
+
 export function aggregateByTag(
 	segments: SegmentRow[],
 ): Array<{ tag: string; mins: number }> {

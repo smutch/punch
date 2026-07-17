@@ -3,6 +3,7 @@ import { assert, assertEquals } from "jsr:@std/assert";
 import {
 	aggregateByProject,
 	aggregateByTag,
+	totalMins,
 	fmtDuration,
 	fromLocalDateInput,
 	fromLocalHHMM,
@@ -141,4 +142,16 @@ Deno.test("aggregateByProject clamps negative duration to zero via Math.max", ()
 Deno.test("aggregateByTag clamps negative duration to zero via Math.max", () => {
 	const rows = [seg(1, 1, "P", "#000", 100, 40, ["a"])];
 	assertEquals(aggregateByTag(rows), [{ tag: "a", mins: 0 }]);
+});
+
+Deno.test("totalMins sums durations across segments", () => {
+	const rows = [
+		seg(1, 1, "A", "#aaa", 0, 3600, []),
+		seg(2, 2, "B", "#bbb", 0, 1800, []),
+	];
+	assertEquals(totalMins(rows), 90);
+});
+
+Deno.test("totalMins returns 0 for an empty list", () => {
+	assertEquals(totalMins([]), 0);
 });
