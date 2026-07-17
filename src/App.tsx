@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 import { Header } from "./components/Header.tsx";
+import { History } from "./components/History.tsx";
 import { Main } from "./components/Main.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
+import { ViewTabs } from "./components/ViewTabs.tsx";
 import { StoreProvider, useStore } from "./lib/store.tsx";
 
 function Layout() {
 	const { activeProjects, openSegment, loading, error } = useStore();
 	const [draftProjectId, setDraftProjectId] = useState<number | null>(null);
+	const [view, setView] = useState<"today" | "history">("today");
 
 	useEffect(() => {
 		if (draftProjectId == null && activeProjects.length > 0) {
@@ -37,10 +40,16 @@ function Layout() {
 					}}
 				/>
 				<div className="main">
-					<Main
-						draftProjectId={draftProjectId}
-						setDraftProjectId={setDraftProjectId}
-					/>
+					<ViewTabs view={view} onView={setView} />
+					<div className="view view-today" hidden={view !== "today"}>
+						<Main
+							draftProjectId={draftProjectId}
+							setDraftProjectId={setDraftProjectId}
+						/>
+					</div>
+					<div className="view view-history" hidden={view !== "history"}>
+						<History view={view} />
+					</div>
 				</div>
 			</div>
 		</div>
