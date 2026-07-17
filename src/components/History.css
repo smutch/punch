@@ -3,20 +3,6 @@
 	flex-direction: column;
 }
 
-.history-archived-toggle {
-	margin-bottom: 12px;
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 11.5px;
-	color: var(--text-dim);
-}
-
-.history-archived-toggle label {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	cursor: pointer;
-}
-
 .history-toolbar {
 	display: flex;
 	align-items: center;

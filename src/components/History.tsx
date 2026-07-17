@@ -9,16 +9,14 @@ import {
 	weekBounds,
 } from "../lib/time.ts";
 import type { SegmentRow } from "../lib/types.ts";
-import { DateRangeBar } from "./DateRangeBar.tsx";
 import { EntryEditForm } from "./EntryEditForm.tsx";
-import { FilterBar } from "./FilterBar.tsx";
 import { HistoryRow } from "./HistoryRow.tsx";
-import { StatsBar } from "./StatsBar.tsx";
+import { HistorySidebar } from "./HistorySidebar.tsx";
 import "./History.css";
 
 const DAY = 86400;
 
-export function History({ view }: { view: "today" | "history" }) {
+export function History() {
 	const { activeProjects, archivedProjects } = useStore();
 	const [fromStr, setFromStr] = useState(() =>
 		toLocalDateInput(weekBounds(new Date()).start),
@@ -36,12 +34,11 @@ export function History({ view }: { view: "today" | "history" }) {
 	const [editingId, setEditingId] = useState<number | "new" | null>(null);
 
 	const refreshHistory = useCallback(async () => {
-		if (view !== "history") return;
 		const start = fromStr ? fromLocalDateInput(fromStr) : 0;
 		const end = toStr ? fromLocalDateInput(toStr) + DAY : null;
 		const rows = await getSegmentsByRange(start, end);
 		setRangeSegments(rows);
-	}, [view, fromStr, toStr]);
+	}, [fromStr, toStr]);
 
 	useEffect(() => {
 		void refreshHistory();
@@ -114,8 +111,8 @@ export function History({ view }: { view: "today" | "history" }) {
 	}, [refreshHistory]);
 
 	return (
-		<div className="history">
-			<DateRangeBar
+		<div className="layout">
+			<HistorySidebar
 				fromStr={fromStr}
 				toStr={toStr}
 				onFrom={setFromStr}
@@ -124,25 +121,13 @@ export function History({ view }: { view: "today" | "history" }) {
 					setFromStr(f);
 					setToStr(t);
 				}}
-			/>
-			<StatsBar
+				showArchived={showArchived}
+				setShowArchived={setShowArchived}
 				totalMins={totalMins}
 				entries={filtered.length}
 				projectAgg={projectAgg}
 				tagAgg={tagAgg}
-			/>
-			<div className="history-archived-toggle">
-				<label>
-					<input
-						type="checkbox"
-						checked={showArchived}
-						onChange={(e) => setShowArchived(e.currentTarget.checked)}
-					/>
-					Show archived projects
-				</label>
-			</div>
-			<FilterBar
-				projects={chipProjects}
+				chipProjects={chipProjects}
 				filterProjects={filterProjects}
 				setFilterProjects={setFilterProjects}
 				filterTags={filterTags}
@@ -152,51 +137,55 @@ export function History({ view }: { view: "today" | "history" }) {
 				setFilterProjectTags={setFilterProjectTags}
 				availableProjectTags={availableProjectTags}
 			/>
-			<div className="history-toolbar">
-				<button
-					type="button"
-					className="btn-add"
-					onClick={() => setEditingId("new")}
-				>
-					+ Add entry
-				</button>
-				<span className="history-count">{filtered.length} entries</span>
-			</div>
-			<div className="history-list">
-				{filterProjects.size === 0 &&
-					filterTags.size === 0 &&
-					filterProjectTags.size === 0 &&
-					filtered.length === 0 &&
-					editingId !== "new" && (
-						<div className="empty-hint">No entries in this range.</div>
-					)}
-				{filtered.map((e) =>
-					editingId === e.id ? (
-						<EntryEditForm
-							key={e.id}
-							entry={e}
-							projects={chipProjects}
-							onMutated={onMutated}
-							onCancel={() => setEditingId(null)}
-						/>
-					) : (
-						<HistoryRow
-							key={e.id}
-							entry={e}
-							onEdit={() => setEditingId(e.id)}
-						/>
-					),
-				)}
-				{editingId === "new" && (
-					<EntryEditForm
-						entry={null}
-						defaultProjectId={createDefaultProject}
-						defaultDate={createDefaultDate}
-						projects={chipProjects}
-						onMutated={onMutated}
-						onCancel={() => setEditingId(null)}
-					/>
-				)}
+			<div className="main">
+				<div className="history">
+					<div className="history-toolbar">
+						<button
+							type="button"
+							className="btn-add"
+							onClick={() => setEditingId("new")}
+						>
+							+ Add entry
+						</button>
+						<span className="history-count">{filtered.length} entries</span>
+					</div>
+					<div className="history-list">
+						{filterProjects.size === 0 &&
+							filterTags.size === 0 &&
+							filterProjectTags.size === 0 &&
+							filtered.length === 0 &&
+							editingId !== "new" && (
+								<div className="empty-hint">No entries in this range.</div>
+							)}
+						{filtered.map((e) =>
+							editingId === e.id ? (
+								<EntryEditForm
+									key={e.id}
+									entry={e}
+									projects={chipProjects}
+									onMutated={onMutated}
+									onCancel={() => setEditingId(null)}
+								/>
+							) : (
+								<HistoryRow
+									key={e.id}
+									entry={e}
+									onEdit={() => setEditingId(e.id)}
+								/>
+							),
+						)}
+						{editingId === "new" && (
+							<EntryEditForm
+								entry={null}
+								defaultProjectId={createDefaultProject}
+								defaultDate={createDefaultDate}
+								projects={chipProjects}
+								onMutated={onMutated}
+								onCancel={() => setEditingId(null)}
+							/>
+						)}
+					</div>
+				</div>
 			</div>
 		</div>
 	);

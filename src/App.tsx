@@ -32,25 +32,25 @@ function Layout() {
 		<div className="app">
 			{error && <div className="error-banner">{error}</div>}
 			<Header />
-			<div className="layout">
-				<Sidebar
-					selectedProjectId={selectedId}
-					onSelectProject={(id) => {
-						if (!openSegment) setDraftProjectId(id);
-					}}
-				/>
-				<div className="main">
-					<ViewTabs view={view} onView={setView} />
-					<div className="view view-today" hidden={view !== "today"}>
+			<ViewTabs view={view} onView={setView} />
+			<div className="view view-today" hidden={view !== "today"}>
+				<div className="layout">
+					<Sidebar
+						selectedProjectId={selectedId}
+						onSelectProject={(id) => {
+							if (!openSegment) setDraftProjectId(id);
+						}}
+					/>
+					<div className="main">
 						<Main
 							draftProjectId={draftProjectId}
 							setDraftProjectId={setDraftProjectId}
 						/>
 					</div>
-					<div className="view view-history" hidden={view !== "history"}>
-						<History view={view} />
-					</div>
 				</div>
+			</div>
+			<div className="view view-history" hidden={view !== "history"}>
+				<History />
 			</div>
 		</div>
 	);
