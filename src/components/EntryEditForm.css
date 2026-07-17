@@ -116,3 +116,13 @@
 .btn-save:hover {
 	background: #3a3527;
 }
+
+.edit-row .date-input {
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 13px;
+	padding: 7px 8px;
+	border-radius: 6px;
+	border: 1px solid var(--panel-edge);
+	background: #fff;
+	color: var(--ink);
+}

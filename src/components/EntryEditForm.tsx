@@ -1,29 +1,52 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import {
+	createSegment,
 	createTask,
 	deleteSegment,
 	listTasksForProject,
 	updateSegment,
 } from "../lib/db.ts";
 import { useStore } from "../lib/store.tsx";
-import { fromLocalHHMM, toLocalHHMM } from "../lib/time.ts";
+import {
+	fromLocalDateInput,
+	fromLocalHHMM,
+	toLocalDateInput,
+	toLocalHHMM,
+} from "../lib/time.ts";
 import type { SegmentRow, Task } from "../lib/types.ts";
 import "./EntryEditForm.css";
 
 export function EntryEditForm({
 	entry,
+	defaultProjectId,
+	defaultDate,
+	onMutated,
 	onCancel,
 }: {
-	entry: SegmentRow;
+	entry: SegmentRow | null;
+	defaultProjectId?: number;
+	defaultDate?: number;
+	onMutated?: () => void;
 	onCancel: () => void;
 }) {
 	const { activeProjects, refresh } = useStore();
-	const [projectId, setProjectId] = useState(entry.project_id);
+	const [projectId, setProjectId] = useState<number>(
+		entry?.project_id ?? defaultProjectId ?? activeProjects[0]?.id ?? -1,
+	);
 	const [tasks, setTasks] = useState<Task[]>([]);
-	const [taskText, setTaskText] = useState(entry.task_name ?? "");
-	const [start, setStart] = useState(toLocalHHMM(entry.start_timestamp));
-	const [end, setEnd] = useState(toLocalHHMM(entry.end_timestamp));
-	const [tags, setTags] = useState<string[]>(entry.tags);
+	const [taskText, setTaskText] = useState(entry?.task_name ?? "");
+	const [dateStr, setDateStr] = useState(
+		toLocalDateInput(
+			entry ? entry.start_timestamp : defaultDate ?? Math.floor(Date.now() / 1000),
+		),
+	);
+	const [start, setStart] = useState(
+		entry ? toLocalHHMM(entry.start_timestamp) : "09:00",
+	);
+	const [end, setEnd] = useState(
+		entry ? toLocalHHMM(entry.end_timestamp) : "17:00",
+	);
+	const [tags, setTags] = useState<string[]>(entry?.tags ?? []);
 	const [tagDraft, setTagDraft] = useState("");
 	const [err, setErr] = useState<string | null>(null);
 
@@ -46,18 +69,18 @@ export function EntryEditForm({
 	}
 
 	async function save() {
-		if (!start || !end) {
-			setErr("Enter start and end times.");
+		if (!start || !end || !dateStr) {
+			setErr("Enter date, start and end times.");
 			return;
 		}
-		const baselineDate = new Date(entry.start_timestamp * 1000);
+		const baselineDate = new Date(fromLocalDateInput(dateStr) * 1000);
 		const startSec = fromLocalHHMM(start, baselineDate);
 		const endSec = fromLocalHHMM(end, baselineDate);
 		if (!(startSec > 0) || !(endSec > 0)) {
 			setErr("Invalid time value.");
 			return;
 		}
-		if (endSec < startSec) {
+		if (endSec <= startSec) {
 			setErr("End time must be after start time.");
 			return;
 		}
@@ -69,21 +92,30 @@ export function EntryEditForm({
 		if (!taskId && taskText.trim()) {
 			taskId = await createTask(projectId, taskText.trim());
 		}
-		await updateSegment(entry.id, {
-			projectId,
-			taskId,
-			start: startSec,
-			end: endSec,
-			tags,
-		});
+		if (entry) {
+			await updateSegment(entry.id, {
+				projectId,
+				taskId,
+				start: startSec,
+				end: endSec,
+				tags,
+			});
+		} else {
+			await createSegment({ projectId, taskId, start: startSec, end: endSec, tags });
+		}
 		await refresh();
+		await onMutated?.();
 		onCancel();
 	}
+
+	const color = entry
+		? entry.project_color
+		: (activeProjects.find((p) => p.id === projectId)?.color ?? "#c79a44");
 
 	return (
 		<div
 			className="stub stub-edit"
-			style={{ "--proj-color": entry.project_color } as CSSProperties}
+			style={{ "--proj-color": color } as CSSProperties}
 		>
 			<div className="edit-row">
 				<select
@@ -111,6 +143,12 @@ export function EntryEditForm({
 				</datalist>
 			</div>
 			<div className="edit-row">
+				<input
+					className="date-input"
+					type="date"
+					value={dateStr}
+					onChange={(e) => setDateStr(e.currentTarget.value)}
+				/>
 				<div className="edit-times">
 					<input
 						type="time"
@@ -154,17 +192,20 @@ export function EntryEditForm({
 				</div>
 			</div>
 			<div className="edit-actions">
-				<button
-					type="button"
-					className="btn-delete"
-					onClick={async () => {
-						await deleteSegment(entry.id);
-						await refresh();
-						onCancel();
-					}}
-				>
-					Delete entry
-				</button>
+				{entry && (
+					<button
+						type="button"
+						className="btn-delete"
+						onClick={async () => {
+							await deleteSegment(entry.id);
+							await refresh();
+							await onMutated?.();
+							onCancel();
+						}}
+					>
+						Delete entry
+					</button>
+				)}
 				{err && <span className="edit-error">{err}</span>}
 				<div className="edit-actions-right">
 					<button type="button" className="btn-cancel" onClick={onCancel}>
