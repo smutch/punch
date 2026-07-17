@@ -1,3 +1,5 @@
+import type { SegmentRow } from "./types.ts";
+
 const DAY = 86400;
 
 export function fmtDuration(totalSeconds: number): string {
@@ -54,4 +56,60 @@ export function fromLocalHHMM(hhmm: string, baselineDate: Date): number {
 		0,
 	);
 	return Math.floor(d.getTime() / 1000);
+}
+
+export function monthBounds(date: Date): { start: number; end: number } {
+	const start = Math.floor(
+		new Date(date.getFullYear(), date.getMonth(), 1).getTime() / 1000,
+	);
+	const end = Math.floor(
+		new Date(date.getFullYear(), date.getMonth() + 1, 1).getTime() / 1000,
+	);
+	return { start, end };
+}
+
+export function toLocalDateInput(unixSec: number): string {
+	const d = new Date(unixSec * 1000);
+	const pad = (n: number) => String(n).padStart(2, "0");
+	return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export function fromLocalDateInput(value: string): number {
+	const [y, m, d] = value.split("-").map((x) => Number(x));
+	return Math.floor(new Date(y, m - 1, d, 0, 0, 0, 0).getTime() / 1000);
+}
+
+export function aggregateByProject(
+	segments: SegmentRow[],
+): Array<{ projectId: number; projectName: string; color: string; mins: number }> {
+	const map = new Map<
+		number,
+		{ projectId: number; projectName: string; color: string; mins: number }
+	>();
+	for (const s of segments) {
+		const mins = Math.max(0, (s.end_timestamp - s.start_timestamp) / 60);
+		const cur = map.get(s.project_id);
+		if (cur) cur.mins += mins;
+		else
+			map.set(s.project_id, {
+				projectId: s.project_id,
+				projectName: s.project_name,
+				color: s.project_color,
+				mins,
+			});
+	}
+	return [...map.values()].sort((a, b) => b.mins - a.mins);
+}
+
+export function aggregateByTag(
+	segments: SegmentRow[],
+): Array<{ tag: string; mins: number }> {
+	const map = new Map<string, number>();
+	for (const s of segments) {
+		const mins = Math.max(0, (s.end_timestamp - s.start_timestamp) / 60);
+		for (const t of s.tags) map.set(t, (map.get(t) ?? 0) + mins);
+	}
+	return [...map.entries()]
+		.map(([tag, mins]) => ({ tag, mins }))
+		.sort((a, b) => b.mins - a.mins);
 }
