@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
 	listSegmentTagsForActiveProjects,
 	listTasksForProject,
@@ -29,8 +29,6 @@ export function ActiveCard({
 	const [tags, setTags] = useState<string[]>([]);
 	const [availableTags, setAvailableTags] = useState<string[]>([]);
 	const [elapsed, setElapsed] = useState(0);
-	const [taskOpen, setTaskOpen] = useState(false);
-	const [taskHighlight, setTaskHighlight] = useState(-1);
 
 	const projectId = openSegment ? openSegment.project_id : draftProjectId;
 	const color =
@@ -81,18 +79,6 @@ export function ActiveCard({
 		return () => clearInterval(id);
 	}, [openSegment]);
 
-	const filteredTasks = useMemo(() => {
-		const q = taskText.trim().toLowerCase();
-		if (!q) return tasks;
-		return tasks.filter((t) => t.name.toLowerCase().includes(q));
-	}, [tasks, taskText]);
-
-	useEffect(() => {
-		setTaskHighlight(-1);
-	}, [taskText, tasks]);
-
-
-
 	async function changeProject(id: number) {
 		if (running && openSegment) {
 			await updateRunningSegment(openSegment.id, id, null);
@@ -116,18 +102,6 @@ export function ActiveCard({
 		const taskId = await resolveOrCreateTask(projectId, taskText, tasks);
 		await updateRunningSegment(openSegment.id, projectId, taskId);
 		await refresh();
-	}
-
-	async function commitTaskId(taskId: number | null) {
-		if (!running || !openSegment || projectId == null) return;
-		await updateRunningSegment(openSegment.id, projectId, taskId);
-		await refresh();
-	}
-
-	function selectTask(task: Task) {
-		setTaskText(task.name);
-		setTaskOpen(false);
-		void commitTaskId(task.id);
 	}
 
 	async function onPunch() {
@@ -170,63 +144,26 @@ export function ActiveCard({
 						</option>
 					))}
 				</select>
-				<div className="task-input-wrap">
-					<input
-						className="task-input"
-						type="text"
-						placeholder="What are you working on? (optional)"
-						value={taskText}
-						onChange={(e) => {
-							setTaskText(e.currentTarget.value);
-							setTaskOpen(true);
-						}}
-						onFocus={() => setTaskOpen(true)}
-						onBlur={() => {
-							setTaskOpen(false);
+				<input
+					className="task-input"
+					type="text"
+					list="task-options"
+					placeholder="What are you working on? (optional)"
+					value={taskText}
+					onChange={(e) => setTaskText(e.currentTarget.value)}
+					onBlur={() => void commitTask()}
+					onKeyDown={(e) => {
+						if (e.key === "Enter") {
+							e.preventDefault();
 							void commitTask();
-						}}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") {
-								e.preventDefault();
-								if (
-									taskOpen &&
-									taskHighlight >= 0 &&
-									filteredTasks[taskHighlight]
-								) {
-									selectTask(filteredTasks[taskHighlight]);
-								} else {
-									setTaskOpen(false);
-									void commitTask();
-								}
-							} else if (e.key === "ArrowDown") {
-								e.preventDefault();
-								if (!taskOpen) setTaskOpen(true);
-								setTaskHighlight((h) =>
-									Math.min(h + 1, filteredTasks.length - 1),
-								);
-							} else if (e.key === "ArrowUp") {
-								e.preventDefault();
-								setTaskHighlight((h) => Math.max(h - 1, -1));
-							} else if (e.key === "Escape") {
-								setTaskOpen(false);
-							}
-						}}
-					/>
-					{taskOpen && filteredTasks.length > 0 && (
-						<ul className="task-dropdown">
-							{filteredTasks.map((t, i) => (
-								<li
-									key={t.id}
-									className={taskHighlight === i ? "highlighted" : ""}
-									onMouseDown={(e) => e.preventDefault()}
-									onClick={() => selectTask(t)}
-								>
-									{t.name}
-								</li>
-							))}
-						</ul>
-					)}
-				</div>
+						}
+					}}
+				/>
+				<datalist id="task-options">
+					{tasks.map((t) => (
+						<option key={t.id} value={t.name} />
+					))}
+				</datalist>
 			</div>
 
 			<TagCombobox

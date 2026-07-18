@@ -41,44 +41,9 @@ select {
 	min-width: 140px;
 }
 
-.task-input-wrap {
+.task-input {
 	flex: 1;
 	min-width: 180px;
-	position: relative;
-}
-
-.task-input {
-	width: 100%;
-}
-
-.task-dropdown {
-	position: absolute;
-	top: calc(100% + 4px);
-	left: 0;
-	right: 0;
-	margin: 0;
-	padding: 4px 0;
-	list-style: none;
-	background: #fff;
-	color: var(--ink);
-	border: 1px solid var(--panel-edge);
-	border-radius: 7px;
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-	max-height: 220px;
-	overflow-y: auto;
-	z-index: 10;
-}
-
-.task-dropdown li {
-	padding: 7px 12px;
-	cursor: pointer;
-	font-size: 14px;
-}
-
-.task-dropdown li:hover,
-.task-dropdown li.highlighted {
-	background: var(--brass-dim);
-	color: #fff;
 }
 
 select:focus,
