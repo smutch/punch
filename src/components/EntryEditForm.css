@@ -120,6 +120,7 @@
 .edit-row .date-input {
 	font-family: "IBM Plex Mono", monospace;
 	font-size: 13px;
+	align-self: center;
 	padding: 7px 8px;
 	border-radius: 6px;
 	border: 1px solid var(--panel-edge);
