@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import {
 	createSegment,
 	deleteSegment,
+	listSegmentTagsForActiveProjects,
 	listTasksForProject,
 	resolveOrCreateTask,
 	updateSegment,
@@ -14,6 +15,7 @@ import {
 	toLocalHHMM,
 } from "../lib/time.ts";
 import type { Project, SegmentRow, Task } from "../lib/types.ts";
+import { TagCombobox } from "./TagCombobox.tsx";
 import "./EntryEditForm.css";
 
 export function EntryEditForm({
@@ -49,7 +51,7 @@ export function EntryEditForm({
 		entry ? toLocalHHMM(entry.end_timestamp) : "17:00",
 	);
 	const [tags, setTags] = useState<string[]>(entry?.tags ?? []);
-	const [tagDraft, setTagDraft] = useState("");
+	const [availableTags, setAvailableTags] = useState<string[]>([]);
 	const [err, setErr] = useState<string | null>(null);
 
 	useEffect(() => {
@@ -63,12 +65,16 @@ export function EntryEditForm({
 		};
 	}, [projectId]);
 
-	function addTag(t: string) {
-		const norm = t.trim();
-		if (!norm) return;
-		if (!tags.includes(norm)) setTags((prev) => [...prev, norm]);
-		setTagDraft("");
-	}
+	useEffect(() => {
+		let cancelled = false;
+		void (async () => {
+			const t = await listSegmentTagsForActiveProjects();
+			if (!cancelled) setAvailableTags(t);
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, []);
 
 	async function save() {
 		if (!start || !end || !dateStr) {
@@ -159,34 +165,11 @@ export function EntryEditForm({
 						onChange={(e) => setEnd(e.currentTarget.value)}
 					/>
 				</div>
-				<div className="edit-tag-row">
-					{tags.map((t, i) => (
-						<span className="tag" key={`${t}-${i}`}>
-							{t}
-							<button
-								type="button"
-								onClick={() =>
-									setTags((prev) => prev.filter((_, idx) => idx !== i))
-								}
-							>
-								×
-							</button>
-						</span>
-					))}
-					<input
-						className="tag-input"
-						type="text"
-						placeholder="+ add tag, press Enter"
-						value={tagDraft}
-						onChange={(e) => setTagDraft(e.currentTarget.value)}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") {
-								e.preventDefault();
-								addTag(tagDraft);
-							}
-						}}
-					/>
-				</div>
+				<TagCombobox
+					value={tags}
+					availableTags={availableTags}
+					onChange={setTags}
+				/>
 			</div>
 			<div className="edit-actions">
 				{entry && (

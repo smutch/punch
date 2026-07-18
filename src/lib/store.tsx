@@ -11,7 +11,7 @@ import {
 	getOpenSegment,
 	getProjectTotals,
 	getTodaySegments,
-	listAllTags,
+	listAllProjectTags,
 	listProjects,
 } from "./db.ts";
 import { todayBounds, weekBounds } from "./time.ts";
@@ -32,7 +32,7 @@ export type Store = {
 	weekTotals: ProjectTotal[];
 	lifetimeTotals: ProjectTotal[];
 	todayTotals: ProjectTotal[];
-	allTags: string[];
+	allProjectTags: string[];
 	refresh: () => Promise<void>;
 	clearError: () => void;
 };
@@ -48,7 +48,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 	const [weekTotals, setWeekTotals] = useState<ProjectTotal[]>([]);
 	const [lifetimeTotals, setLifetimeTotals] = useState<ProjectTotal[]>([]);
 	const [todayTotals, setTodayTotals] = useState<ProjectTotal[]>([]);
-	const [allTags, setAllTags] = useState<string[]>([]);
+	const [allProjectTags, setAllProjectTags] = useState<string[]>([]);
 
 	const refresh = useCallback(async () => {
 		try {
@@ -63,7 +63,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 			setLifetimeTotals(await getProjectTotals(0, null));
 			const tb = todayBounds(new Date());
 			setTodayTotals(await getProjectTotals(tb.start, tb.end));
-			setAllTags(await listAllTags());
+			setAllProjectTags(await listAllProjectTags());
 			setError(null);
 		} catch (e) {
 			setError(e instanceof Error ? e.message : String(e));
@@ -87,7 +87,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 			weekTotals,
 			lifetimeTotals,
 			todayTotals,
-			allTags,
+			allProjectTags,
 			refresh,
 			clearError: () => setError(null),
 		}),
@@ -100,7 +100,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 			weekTotals,
 			lifetimeTotals,
 			todayTotals,
-			allTags,
+			allProjectTags,
 			refresh,
 		],
 	);

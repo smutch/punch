@@ -18,7 +18,7 @@ export function ProjectList({
 	selectedProjectId: number | null;
 	onSelectProject: (id: number) => void;
 }) {
-	const { activeProjects, archivedProjects, todayTotals, allTags, refresh } = useStore();
+	const { activeProjects, archivedProjects, todayTotals, allProjectTags, refresh } = useStore();
 	const [adding, setAdding] = useState(false);
 	const [name, setName] = useState("");
 	const [color, setColor] = useState(SWATCHES[0]);
@@ -85,7 +85,7 @@ export function ProjectList({
 					/>
 					<TagCombobox
 						value={editTags}
-						availableTags={allTags}
+						availableTags={allProjectTags}
 						onChange={(next) => setEditTags(next)}
 						stopPropagation
 					/>

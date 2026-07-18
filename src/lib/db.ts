@@ -316,10 +316,13 @@ export async function resolveOrCreateTask(
 	return createTask(projectId, trimmed);
 }
 
-export async function listAllTags(): Promise<string[]> {
+export async function listAllProjectTags(): Promise<string[]> {
 	const conn = await db();
 	const rows = await conn.select<Array<{ name: string }>>(
-		"SELECT DISTINCT name FROM tag ORDER BY name;",
+		`SELECT DISTINCT tag.name
+		 FROM tag
+		 JOIN project_tag ON project_tag.tag_id = tag.id
+		 ORDER BY tag.name;`,
 	);
 	return rows.map((r) => r.name);
 }
