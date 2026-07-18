@@ -63,6 +63,8 @@
 	color: var(--rust);
 	font-family: "IBM Plex Mono", monospace;
 	font-size: 11px;
+	padding-left: 10pt;
+	max-width: 96pt;
 	flex: 1;
 }
 
