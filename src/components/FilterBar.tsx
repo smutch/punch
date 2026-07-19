@@ -93,7 +93,7 @@ export function FilterBar({
 			/>
 			<FilterChipGroup
 				label="Project tag"
-				items={availableProjectTags.map((t) => ({ value: t, label: `#${t}` }))}
+				items={availableProjectTags.map((t) => ({ value: t, label: t, className: "pill pill--proj" }))}
 				selected={filterProjectTags}
 				onToggle={setFilterProjectTags}
 			/>
