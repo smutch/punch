@@ -9,7 +9,7 @@ function FilterChipGroup<T extends string | number>({
 	onToggle,
 }: {
 	label: string;
-	items: { value: T; label?: string; color?: string }[];
+	items: { value: T; label?: string; color?: string; className?: string }[];
 	selected: Set<T>;
 	onToggle: (s: Set<T>) => void;
 }) {
@@ -25,7 +25,7 @@ function FilterChipGroup<T extends string | number>({
 						<button
 							key={item.value}
 							type="button"
-							className={`chip-filter${on ? " active" : ""}`}
+							className={`chip-filter${on ? " active" : ""}${item.className ? ` ${item.className}` : ""}`}
 							onClick={() => {
 								const next = new Set(selected);
 								if (on) next.delete(item.value);
@@ -87,7 +87,7 @@ export function FilterBar({
 			/>
 			<FilterChipGroup
 				label="Segment tag"
-				items={availableTags.map((t) => ({ value: t, label: `#${t}` }))}
+				items={availableTags.map((t) => ({ value: t, label: t, className: "pill pill--seg" }))}
 				selected={filterTags}
 				onToggle={setFilterTags}
 			/>

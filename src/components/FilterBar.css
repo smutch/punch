@@ -57,6 +57,23 @@
 	font-weight: 600;
 }
 
+.chip-filter.pill--seg {
+	border-color: rgba(244, 240, 230, 0.22);
+	background: rgba(244, 240, 230, 0.05);
+	color: var(--text-dim);
+}
+
+.chip-filter.pill--seg:hover {
+	border-color: var(--brass-dim);
+	color: var(--text-hi);
+}
+
+.chip-filter.pill--seg.active {
+	background: var(--brass);
+	border-color: var(--brass);
+	color: var(--ink);
+}
+
 .chip-filter .dot {
 	width: 7px;
 	height: 7px;

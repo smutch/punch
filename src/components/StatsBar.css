@@ -76,6 +76,12 @@
 }
 
 .stat-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.stat-tag-mins {
 	font-family: "IBM Plex Mono", monospace;
 	font-size: 11px;
 	color: var(--text-dim);

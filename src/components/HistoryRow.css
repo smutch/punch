@@ -59,18 +59,8 @@
 	flex-shrink: 0;
 }
 
-.hrow-tags .tag {
-	background: #e4ddc9;
-	color: #514b3e;
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 10.5px;
-	padding: 3px 8px;
-	border-radius: 20px;
-}
-
-.hrow-tags .tag-more {
-	background: #d6cdb6;
-	color: #6b6455;
+.hrow-tags .tag-more::before {
+	content: none;
 }
 
 .hrow-dur {

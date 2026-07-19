@@ -35,12 +35,12 @@ export function HistoryRow({
 			</span>
 			<span className="hrow-tags">
 				{shown.map((t, i) => (
-					<span className="tag" key={`${t}-${i}`}>
+					<span className="pill pill--seg" key={`${t}-${i}`}>
 						{t}
 					</span>
 				))}
 				{extra > 0 && (
-					<span className="tag tag-more" title={entry.tags.join(", ")}>
+					<span className="pill pill--seg tag-more" title={entry.tags.join(", ")}>
 						+{extra}
 					</span>
 				)}
