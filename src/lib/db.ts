@@ -455,15 +455,22 @@ export async function mergeTags(
 ): Promise<void> {
 	if (sourceId === targetId) return;
 	const conn = await db();
-	await conn.execute(
-		"INSERT OR IGNORE INTO segment_tag (segment_id, tag_id) SELECT segment_id, ? FROM segment_tag WHERE tag_id = ?;",
-		[targetId, sourceId],
-	);
-	await conn.execute(
-		"INSERT OR IGNORE INTO project_tag (project_id, tag_id) SELECT project_id, ? FROM project_tag WHERE tag_id = ?;",
-		[targetId, sourceId],
-	);
-	await conn.execute("DELETE FROM tag WHERE id = ?;", [sourceId]);
+	await conn.execute("BEGIN;");
+	try {
+		await conn.execute(
+			"INSERT OR IGNORE INTO segment_tag (segment_id, tag_id) SELECT segment_id, ? FROM segment_tag WHERE tag_id = ?;",
+			[targetId, sourceId],
+		);
+		await conn.execute(
+			"INSERT OR IGNORE INTO project_tag (project_id, tag_id) SELECT project_id, ? FROM project_tag WHERE tag_id = ?;",
+			[targetId, sourceId],
+		);
+		await conn.execute("DELETE FROM tag WHERE id = ?;", [sourceId]);
+		await conn.execute("COMMIT;");
+	} catch (err) {
+		await conn.execute("ROLLBACK;").catch(() => {});
+		throw err;
+	}
 }
 
 export async function deleteTag(id: number): Promise<void> {

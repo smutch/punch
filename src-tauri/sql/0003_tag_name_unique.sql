@@ -1,1 +1,1 @@
-CREATE UNIQUE INDEX uq_tag_name ON tag(name);
+CREATE UNIQUE INDEX uq_tag_name ON tag(name COLLATE NOCASE);

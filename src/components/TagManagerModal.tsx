@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import {
 	deleteTag,
 	findTagByName,
@@ -19,13 +19,19 @@ type RowState =
 function TagRow({
 	tag,
 	onMutated,
+	closingRef,
 }: {
 	tag: TagWithCounts;
 	onMutated: () => Promise<void>;
+	closingRef: RefObject<boolean>;
 }) {
 	const [state, setState] = useState<RowState>({ kind: "idle" });
 
 	async function commitRename() {
+		if (closingRef.current) {
+			setState({ kind: "idle" });
+			return;
+		}
 		if (state.kind !== "editing") return;
 		const norm = state.draft.trim().toLowerCase();
 		if (!norm || norm === tag.name) {
@@ -154,6 +160,7 @@ function TagRow({
 				type="button"
 				className="tag-mgr-delete"
 				title="Delete tag"
+				aria-label="Delete tag"
 				onClick={() => {
 					if (tag.project_count === 0 && tag.segment_count === 0) {
 						void deleteTag(tag.id).then(onMutated);
@@ -171,6 +178,7 @@ function TagRow({
 export function TagManagerModal({ onClose }: { onClose: () => void }) {
 	const { refresh } = useStore();
 	const [tags, setTags] = useState<TagWithCounts[]>([]);
+	const closingRef = useRef(false);
 
 	async function loadTags() {
 		setTags(await listAllTagsWithCounts());
@@ -201,7 +209,15 @@ export function TagManagerModal({ onClose }: { onClose: () => void }) {
 			>
 				<div className="tag-mgr-header">
 					<h2>Manage Tags</h2>
-					<button type="button" className="tag-mgr-close" onClick={onClose}>
+					<button
+						type="button"
+						className="tag-mgr-close"
+						aria-label="Close"
+						onMouseDown={() => {
+							closingRef.current = true;
+						}}
+						onClick={onClose}
+					>
 						×
 					</button>
 				</div>
@@ -210,7 +226,7 @@ export function TagManagerModal({ onClose }: { onClose: () => void }) {
 						<li className="tag-mgr-empty">No tags yet.</li>
 					)}
 					{tags.map((tag) => (
-						<TagRow key={tag.id} tag={tag} onMutated={onMutated} />
+						<TagRow key={tag.id} tag={tag} onMutated={onMutated} closingRef={closingRef} />
 					))}
 				</ul>
 			</div>
