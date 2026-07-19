@@ -33,6 +33,7 @@ export type Store = {
 	lifetimeTotals: ProjectTotal[];
 	todayTotals: ProjectTotal[];
 	allProjectTags: string[];
+	segmentsVersion: number;
 	refresh: () => Promise<void>;
 	clearError: () => void;
 };
@@ -49,6 +50,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 	const [lifetimeTotals, setLifetimeTotals] = useState<ProjectTotal[]>([]);
 	const [todayTotals, setTodayTotals] = useState<ProjectTotal[]>([]);
 	const [allProjectTags, setAllProjectTags] = useState<string[]>([]);
+	const [segmentsVersion, setSegmentsVersion] = useState(0);
 
 	const refresh = useCallback(async () => {
 		try {
@@ -64,6 +66,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 			const tb = todayBounds(new Date());
 			setTodayTotals(await getProjectTotals(tb.start, tb.end));
 			setAllProjectTags(await listAllProjectTags());
+			setSegmentsVersion((v) => v + 1);
 			setError(null);
 		} catch (e) {
 			setError(e instanceof Error ? e.message : String(e));
@@ -88,6 +91,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 			lifetimeTotals,
 			todayTotals,
 			allProjectTags,
+			segmentsVersion,
 			refresh,
 			clearError: () => setError(null),
 		}),
@@ -101,6 +105,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 			lifetimeTotals,
 			todayTotals,
 			allProjectTags,
+			segmentsVersion,
 			refresh,
 		],
 	);

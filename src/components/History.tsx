@@ -18,7 +18,7 @@ import { HistorySidebar } from "./HistorySidebar.tsx";
 import "./History.css";
 
 export function History() {
-	const { activeProjects, archivedProjects } = useStore();
+	const { activeProjects, archivedProjects, segmentsVersion } = useStore();
 	const [fromStr, setFromStr] = useState(() =>
 		toLocalDateInput(weekBounds(new Date()).start),
 	);
@@ -38,7 +38,7 @@ export function History() {
 
 	useEffect(() => {
 		void refreshHistory();
-	}, [refreshHistory]);
+	}, [refreshHistory, segmentsVersion]);
 
 	const chipProjects = useMemo(
 		() =>
