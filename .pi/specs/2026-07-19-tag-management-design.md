@@ -34,10 +34,31 @@ All rows in the `tag` table are shown, sorted alphabetically, including orphan t
 ## Rename Interaction
 
 1. Click the tag name → it becomes an inline `<input>` pre-filled with the current name
-2. **Confirm:** press Enter or blur (if name changed and non-empty) → `UPDATE tag SET name = ? WHERE id = ?`
+2. **Confirm:** press Enter or blur (if name changed and non-empty):
+   - Normalise to lowercase trimmed string (consistent with existing `ensureTag` behaviour)
+   - Check if a *different* tag with that name already exists
+   - **No collision:** `UPDATE tag SET name = ? WHERE id = ?` — propagates everywhere automatically
+   - **Collision:** expand the row inline with: *"'X' already exists — merge both tags? All usages will be combined."* [Merge] [Cancel]
 3. **Cancel:** press Escape → reverts to original name, no write
-4. Rename propagates everywhere automatically (all segments and projects referencing the tag by ID)
-5. Name is normalised to lowercase trimmed string (consistent with existing `ensureTag` behaviour)
+
+## Merge Interaction
+
+Triggered only by a rename collision (no separate merge UI). On confirm:
+
+```sql
+-- 1. Reassign segments from source to target (INSERT OR IGNORE handles existing links)
+INSERT OR IGNORE INTO segment_tag (segment_id, tag_id)
+  SELECT segment_id, :target_id FROM segment_tag WHERE tag_id = :source_id;
+
+-- 2. Reassign projects from source to target
+INSERT OR IGNORE INTO project_tag (project_id, tag_id)
+  SELECT project_id, :target_id FROM project_tag WHERE tag_id = :source_id;
+
+-- 3. Delete source tag (CASCADE cleans up remaining join rows)
+DELETE FROM tag WHERE id = :source_id;
+```
+
+Result: a single surviving tag (the existing one) with the union of all usages from both.
 
 ## Delete Interaction
 
@@ -48,9 +69,19 @@ All rows in the `tag` table are shown, sorted alphabetically, including orphan t
   — no second modal; just an inline confirmation within the same row
 - Delete is `DELETE FROM tag WHERE id = ?`; FK `ON DELETE CASCADE` handles `segment_tag` and `project_tag` cleanup automatically
 
+## Database Migration
+
+A new migration `src-tauri/sql/0003_tag_name_unique.sql` adds a unique index on `tag.name`:
+
+```sql
+CREATE UNIQUE INDEX uq_tag_name ON tag(name);
+```
+
+All existing tags are already lowercase (normalised by `ensureTag`), so no data migration is needed. The unique index also acts as a safety net: a `UNIQUE constraint failed` error on rename is treated as a merge prompt.
+
 ## Data Layer (`src/lib/db.ts`)
 
-Three new functions:
+Four new functions:
 
 ### `listAllTagsWithCounts()`
 ```sql
@@ -71,7 +102,16 @@ Returns `{ id: number; name: string; project_count: number; segment_count: numbe
 ```sql
 UPDATE tag SET name = ? WHERE id = ?;
 ```
-Normalises `newName` to lowercase trimmed before executing.
+Normalises `newName` to lowercase trimmed before executing. Caller is responsible for checking collision first and routing to `mergeTags` if needed.
+
+### `findTagByName(name: string): Promise<number | null>`
+```sql
+SELECT id FROM tag WHERE name = ? LIMIT 1;
+```
+Used by the rename handler to detect collisions before writing.
+
+### `mergeTags(sourceId: number, targetId: number)`
+Runs the three-step SQL above (reassign segments, reassign projects, delete source) in sequence.
 
 ### `deleteTag(id: number)`
 ```sql
@@ -86,6 +126,6 @@ Modal open/closed state is local to `Sidebar.tsx` (a single `useState<boolean>`)
 
 ## What Is Not In Scope
 
-- Merging tags (two tags → one)
+- Explicit merge UI (merge is available implicitly via rename collision)
 - Filtering/searching within the modal (add if the tag list ever grows large)
 - Bulk delete
