@@ -12,6 +12,7 @@
 	--slate: #8a9490;
 	--text-hi: #f4f0e6;
 	--text-dim: #b7beb9;
+	--scrim: rgba(0, 0, 0, 0.55);
 }
 
 * {
