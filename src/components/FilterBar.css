@@ -1,8 +1,8 @@
 .filter-bar {
 	display: flex;
-	flex-wrap: wrap;
+	flex-flow: column;
 	gap: 14px;
-	align-items: center;
+	align-items: start;
 	margin-bottom: 16px;
 	padding-bottom: 14px;
 	border-bottom: 1px solid var(--graphite-light);
