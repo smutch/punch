@@ -436,7 +436,7 @@ export async function findTagByName(name: string): Promise<number | null> {
 	const conn = await db();
 	const rows = await conn.select<Array<{ id: number }>>(
 		"SELECT id FROM tag WHERE name = ? LIMIT 1;",
-		[name],
+		[normalizeTag(name)],
 	);
 	return rows.length > 0 ? rows[0].id : null;
 }
@@ -453,6 +453,7 @@ export async function mergeTags(
 	sourceId: number,
 	targetId: number,
 ): Promise<void> {
+	if (sourceId === targetId) return;
 	const conn = await db();
 	await conn.execute(
 		"INSERT OR IGNORE INTO segment_tag (segment_id, tag_id) SELECT segment_id, ? FROM segment_tag WHERE tag_id = ?;",
