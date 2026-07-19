@@ -7,29 +7,17 @@
 	margin-bottom: 20px;
 }
 
-.tag {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	background: var(--ink);
-	color: var(--panel);
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 11.5px;
-	padding: 4px 9px 4px 10px;
-	border-radius: 20px;
-}
-
-.tag button {
+.pill > button {
 	background: none;
 	border: none;
-	color: var(--panel);
+	color: inherit;
 	opacity: 0.55;
 	cursor: pointer;
 	font-size: 12px;
 	padding: 0;
 }
 
-.tag button:hover {
+.pill > button:hover {
 	opacity: 1;
 }
 

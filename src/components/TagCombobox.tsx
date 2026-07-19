@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { pillTextColor } from "../lib/color";
 import "./TagCombobox.css";
 
 export function TagCombobox({
@@ -7,16 +8,24 @@ export function TagCombobox({
 	onChange,
 	placeholder = "+ add tag, press Enter",
 	stopPropagation = false,
+	variant = "segment",
+	color,
 }: {
 	value: string[];
 	availableTags: string[];
 	onChange: (next: string[]) => void;
 	placeholder?: string;
 	stopPropagation?: boolean;
+	variant?: "segment" | "project";
+	color?: string;
 }) {
 	const [draft, setDraft] = useState("");
 	const [open, setOpen] = useState(false);
 	const [highlight, setHighlight] = useState(-1);
+
+	const projectStyle = color
+		? ({ "--proj-color": color, color: pillTextColor(color) } as CSSProperties)
+		: undefined;
 
 	const filtered = useMemo(() => {
 		const q = draft.trim().toLowerCase();
@@ -55,7 +64,11 @@ export function TagCombobox({
 	return (
 		<div className="tag-row">
 			{value.map((t, i) => (
-				<span className="tag" key={`${t}-${i}`}>
+				<span
+					className={variant === "project" ? "pill pill--proj" : "pill pill--seg"}
+					style={variant === "project" ? projectStyle : undefined}
+					key={`${t}-${i}`}
+				>
 					{t}
 					<button type="button" onClick={wrapClick(() => remove(i))}>
 						×
@@ -105,7 +118,7 @@ export function TagCombobox({
 								onMouseDown={(e) => e.preventDefault()}
 								onClick={wrapClick(() => add(t))}
 							>
-								{t}
+								{variant === "segment" ? `#${t}` : t}
 							</li>
 						))}
 					</ul>
