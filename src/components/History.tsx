@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSegmentsByRange } from "../lib/db.ts";
 import { useSegmentFilters } from "../lib/useSegmentFilters.ts";
+import { exportSegments } from "../lib/export.ts";
 import { useStore } from "../lib/store.tsx";
 import {
 	aggregateByProject,
@@ -71,6 +72,8 @@ export function History() {
 	const projectAgg = useMemo(() => aggregateByProject(filtered), [filtered]);
 	const tagAgg = useMemo(() => aggregateByTag(filtered), [filtered]);
 
+	const [exporting, setExporting] = useState(false);
+
 	const createDefaultProject =
 		filterProjects.size === 1
 			? [...filterProjects][0]
@@ -121,6 +124,23 @@ export function History() {
 							+ Add entry
 						</button>
 						<span className="history-count">{filtered.length} entries</span>
+						<button
+							type="button"
+							className="btn-export"
+							disabled={exporting || filtered.length === 0}
+							onClick={async () => {
+								setExporting(true);
+								try {
+									await exportSegments(filtered);
+								} catch (err) {
+									console.error("export failed", err);
+								} finally {
+									setExporting(false);
+								}
+							}}
+						>
+							{exporting ? "Exporting…" : "Export"}
+						</button>
 					</div>
 					<div className="history-list">
 						{filtered.length === 0 && editingId !== "new" && (

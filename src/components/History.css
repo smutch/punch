@@ -35,6 +35,27 @@
 	letter-spacing: 1px;
 }
 
+.btn-export {
+	background: transparent;
+	color: var(--text-hi);
+	border: 1px solid var(--brass);
+	padding: 5px 12px;
+	border-radius: 6px;
+	font-family: "Inter", sans-serif;
+	font-weight: 600;
+	font-size: 12.5px;
+	cursor: pointer;
+}
+
+.btn-export:hover:not(:disabled) {
+	background: var(--brass-dim);
+}
+
+.btn-export:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
 .history-list .empty-hint {
 	color: var(--text-dim);
 	font-family: "IBM Plex Mono", monospace;

@@ -1,4 +1,113 @@
+use std::fs::File;
+use std::io::Write;
+use std::sync::Arc;
+
+use arrow::array::{Float64Array, Int64Array, StringArray};
+use arrow::datatypes::{DataType, Field, Schema};
+use arrow::record_batch::RecordBatch;
+use parquet::arrow::arrow_writer::ArrowWriter;
+use serde::Deserialize;
 use tauri_plugin_sql::{Migration, MigrationKind};
+
+// One exported segment per row. ISO timestamps and duration are shaped in JS
+// so the Rust command stays a generic table writer (no chrono dep).
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ExportRow {
+	segment_id: i64,
+	project_name: String,
+	task_name: Option<String>,
+	tags: String,
+	start_iso: String,
+	end_iso: Option<String>,
+	duration_minutes: f64,
+}
+
+fn csv_escape(field: &str) -> String {
+	if field.contains(',') || field.contains('"') || field.contains('\n') {
+		format!("\"{}\"", field.replace('"', "\"\""))
+	} else {
+		field.to_string()
+	}
+}
+
+fn write_csv(rows: &[ExportRow], path: &str) -> std::io::Result<()> {
+	let mut file = File::create(path)?;
+	writeln!(
+		file,
+		"segment_id,project_name,task_name,tags,start_iso,end_iso,duration_minutes"
+	)?;
+	for r in rows {
+		let task = r.task_name.as_deref().unwrap_or("");
+		let end = r.end_iso.as_deref().unwrap_or("");
+		writeln!(
+			file,
+			"{},{},{},{},{},{},{}",
+			r.segment_id,
+			csv_escape(&r.project_name),
+			csv_escape(task),
+			csv_escape(&r.tags),
+			csv_escape(&r.start_iso),
+			csv_escape(end),
+			r.duration_minutes
+		)?;
+	}
+	Ok(())
+}
+
+fn write_parquet(rows: &[ExportRow], path: &str) -> Result<(), String> {
+	let schema = Arc::new(Schema::new(vec![
+		Field::new("segment_id", DataType::Int64, false),
+		Field::new("project_name", DataType::Utf8, false),
+		Field::new("task_name", DataType::Utf8, true),
+		Field::new("tags", DataType::Utf8, false),
+		Field::new("start_iso", DataType::Utf8, false),
+		Field::new("end_iso", DataType::Utf8, true),
+		Field::new("duration_minutes", DataType::Float64, false),
+	]));
+
+	let segment_ids = Int64Array::from(rows.iter().map(|r| r.segment_id).collect::<Vec<_>>());
+	let project_names =
+		StringArray::from(rows.iter().map(|r| r.project_name.as_str()).collect::<Vec<_>>());
+	let task_names = StringArray::from(
+		rows.iter().map(|r| r.task_name.as_deref()).collect::<Vec<Option<&str>>>(),
+	);
+	let tags = StringArray::from(rows.iter().map(|r| r.tags.as_str()).collect::<Vec<_>>());
+	let start_isos = StringArray::from(rows.iter().map(|r| r.start_iso.as_str()).collect::<Vec<_>>());
+	let end_isos = StringArray::from(
+		rows.iter().map(|r| r.end_iso.as_deref()).collect::<Vec<Option<&str>>>(),
+	);
+	let durations = Float64Array::from(rows.iter().map(|r| r.duration_minutes).collect::<Vec<_>>());
+
+	let batch = RecordBatch::try_new(
+		schema.clone(),
+		vec![
+			Arc::new(segment_ids),
+			Arc::new(project_names),
+			Arc::new(task_names),
+			Arc::new(tags),
+			Arc::new(start_isos),
+			Arc::new(end_isos),
+			Arc::new(durations),
+		],
+	)
+	.map_err(|e| e.to_string())?;
+
+	let file = File::create(path).map_err(|e| e.to_string())?;
+	let mut writer = ArrowWriter::try_new(file, schema, None).map_err(|e| e.to_string())?;
+	writer.write(&batch).map_err(|e| e.to_string())?;
+	writer.close().map_err(|e| e.to_string())?;
+	Ok(())
+}
+
+#[tauri::command]
+fn export_segments(format: String, path: String, rows: Vec<ExportRow>) -> Result<(), String> {
+	match format.as_str() {
+		"csv" => write_csv(&rows, &path).map_err(|e| e.to_string()),
+		"parquet" => write_parquet(&rows, &path),
+		other => Err(format!("unsupported export format: {other}")),
+	}
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -45,6 +154,8 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![export_segments])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
