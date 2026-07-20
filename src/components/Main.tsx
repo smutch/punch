@@ -10,54 +10,54 @@ import { TagManagerModal } from "./TagManagerModal.tsx";
 import "./Main.css";
 
 export function Main({
-	draftProjectId,
-	setDraftProjectId,
+  draftProjectId,
+  setDraftProjectId,
 }: {
-	draftProjectId: number | null;
-	setDraftProjectId: (id: number | null) => void;
+  draftProjectId: number | null;
+  setDraftProjectId: (id: number | null) => void;
 }) {
-	const { activeProjects, archivedProjects, todaySegments, openSegment } =
-		useStore();
-	const allProjects = useMemo(
-		() => [...activeProjects, ...archivedProjects],
-		[activeProjects, archivedProjects],
-	);
-	const {
-		filterProjects,
-		setFilterProjects,
-		filterTags,
-		setFilterTags,
-		filterProjectTags,
-		setFilterProjectTags,
-		availableProjectTags,
-		availableSegmentTags,
-		filtered,
-		anyActive,
-	} = useSegmentFilters(todaySegments, allProjects);
-	const [managingTags, setManagingTags] = useState(false);
+  const { activeProjects, archivedProjects, todaySegments, openSegment } =
+    useStore();
+  const allProjects = useMemo(
+    () => [...activeProjects, ...archivedProjects],
+    [activeProjects, archivedProjects],
+  );
+  const {
+    filterProjects,
+    setFilterProjects,
+    filterTags,
+    setFilterTags,
+    filterProjectTags,
+    setFilterProjectTags,
+    availableProjectTags,
+    availableSegmentTags,
+    filtered,
+    anyActive,
+  } = useSegmentFilters(todaySegments, allProjects);
+  const [managingTags, setManagingTags] = useState(false);
 
-	return (
-		<div>
-			<ActiveCard
-				draftProjectId={openSegment ? openSegment.project_id : draftProjectId}
-				setDraftProjectId={setDraftProjectId}
-			/>
-			<LogHeader totalMins={totalMins(filtered)} filtered={anyActive} />
-			<FilterBar
-				filterProjects={filterProjects}
-				setFilterProjects={setFilterProjects}
-				filterTags={filterTags}
-				setFilterTags={setFilterTags}
-				availableTags={availableSegmentTags}
-				filterProjectTags={filterProjectTags}
-				setFilterProjectTags={setFilterProjectTags}
-				availableProjectTags={availableProjectTags}
-				onManageTags={() => setManagingTags(true)}
-			/>
-			<EntryList segments={filtered} />
-			{managingTags && (
-				<TagManagerModal onClose={() => setManagingTags(false)} />
-			)}
-		</div>
-	);
+  return (
+    <div>
+      <ActiveCard
+        draftProjectId={openSegment ? openSegment.project_id : draftProjectId}
+        setDraftProjectId={setDraftProjectId}
+      />
+      <LogHeader totalMins={totalMins(filtered)} filtered={anyActive} />
+      <FilterBar
+        filterProjects={filterProjects}
+        setFilterProjects={setFilterProjects}
+        filterTags={filterTags}
+        setFilterTags={setFilterTags}
+        availableTags={availableSegmentTags}
+        filterProjectTags={filterProjectTags}
+        setFilterProjectTags={setFilterProjectTags}
+        availableProjectTags={availableProjectTags}
+        onManageTags={() => setManagingTags(true)}
+      />
+      <EntryList segments={filtered} />
+      {managingTags && (
+        <TagManagerModal onClose={() => setManagingTags(false)} />
+      )}
+    </div>
+  );
 }

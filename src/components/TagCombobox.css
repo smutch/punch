@@ -1,76 +1,76 @@
 .tag-row {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	align-items: center;
-	align-content: center;
-	margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  align-content: center;
+  margin-bottom: 20px;
 }
 
 .pill > button {
-	background: none;
-	border: none;
-	color: inherit;
-	opacity: 0.55;
-	cursor: pointer;
-	font-size: 12px;
-	padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  opacity: 0.55;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0;
 }
 
 .pill > button:hover {
-	opacity: 1;
+  opacity: 1;
 }
 
 .tag-input-wrap {
-	position: relative;
-	min-width: 140px;
+  position: relative;
+  min-width: 140px;
 }
 
 .tag-input {
-	border: none;
-	background: transparent;
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 12.5px;
-	color: var(--ink);
-	padding: 5px 4px;
-	min-width: 110px;
-	width: 100%;
+  border: none;
+  background: transparent;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12.5px;
+  color: var(--ink);
+  padding: 5px 4px;
+  min-width: 110px;
+  width: 100%;
 }
 
 .tag-dropdown {
-	position: absolute;
-	top: calc(100% + 4px);
-	left: 0;
-	min-width: 160px;
-	margin: 0;
-	padding: 4px 0;
-	list-style: none;
-	background: #fff;
-	color: var(--ink);
-	border: 1px solid var(--panel-edge);
-	border-radius: 7px;
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-	max-height: 220px;
-	overflow-y: auto;
-	z-index: 10;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 160px;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--panel-edge);
+  border-radius: 7px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 10;
 }
 
 .tag-dropdown li {
-	padding: 6px 12px;
-	cursor: pointer;
-	font-size: 12.5px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 12.5px;
 }
 
 .tag-dropdown li:hover,
 .tag-dropdown li.highlighted {
-	background: var(--brass-dim);
-	color: #fff;
+  background: var(--brass-dim);
+  color: #fff;
 }
 
 .tag-input:focus {
-	outline: none;
+  outline: none;
 }
 
 .tag-input::placeholder {
-	color: #9a9484;
+  color: #9a9484;
 }

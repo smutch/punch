@@ -6,48 +6,48 @@ import "./Sidebar.css";
 const WEEK_MAX_MINS = 8 * 60;
 
 export function Sidebar({
-	selectedProjectId,
-	onSelectProject,
+  selectedProjectId,
+  onSelectProject,
 }: {
-	selectedProjectId: number | null;
-	onSelectProject: (id: number) => void;
+  selectedProjectId: number | null;
+  onSelectProject: (id: number) => void;
 }) {
-	const {
-		weekTotals,
-		lifetimeTotals,
-		loading,
-		error,
-		activeProjects,
-		archivedProjects,
-	} = useStore();
-	const allProjects = [...activeProjects, ...archivedProjects];
-	const lifetimeMax = Math.max(60, ...lifetimeTotals.map((t) => t.mins ?? 0));
-	return (
-		<div className="today-sidebar">
-			<p className="ledger-title">Projects</p>
-			<ProjectList
-				selectedProjectId={selectedProjectId}
-				onSelectProject={onSelectProject}
-			/>
-			<div className="week-summary">
-				<p className="ledger-title">This week</p>
-				<WeekSummary
-					totals={weekTotals}
-					projects={activeProjects}
-					maxMins={WEEK_MAX_MINS}
-					loading={loading}
-				/>
-			</div>
-			<div className="lifetime-summary">
-				<p className="ledger-title">All time</p>
-				<WeekSummary
-					totals={lifetimeTotals}
-					projects={allProjects}
-					maxMins={lifetimeMax}
-					loading={loading}
-					error={error}
-				/>
-			</div>
-		</div>
-	);
+  const {
+    weekTotals,
+    lifetimeTotals,
+    loading,
+    error,
+    activeProjects,
+    archivedProjects,
+  } = useStore();
+  const allProjects = [...activeProjects, ...archivedProjects];
+  const lifetimeMax = Math.max(60, ...lifetimeTotals.map((t) => t.mins ?? 0));
+  return (
+    <div className="today-sidebar">
+      <p className="ledger-title">Projects</p>
+      <ProjectList
+        selectedProjectId={selectedProjectId}
+        onSelectProject={onSelectProject}
+      />
+      <div className="week-summary">
+        <p className="ledger-title">This week</p>
+        <WeekSummary
+          totals={weekTotals}
+          projects={activeProjects}
+          maxMins={WEEK_MAX_MINS}
+          loading={loading}
+        />
+      </div>
+      <div className="lifetime-summary">
+        <p className="ledger-title">All time</p>
+        <WeekSummary
+          totals={lifetimeTotals}
+          projects={allProjects}
+          maxMins={lifetimeMax}
+          loading={loading}
+          error={error}
+        />
+      </div>
+    </div>
+  );
 }

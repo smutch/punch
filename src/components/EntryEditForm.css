@@ -1,131 +1,131 @@
 .stub-edit {
-	flex-direction: column;
-	align-items: stretch;
-	gap: 12px;
-	cursor: default;
-	padding: 16px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  cursor: default;
+  padding: 16px;
 }
 
 .stub-edit:hover {
-	box-shadow: none;
+  box-shadow: none;
 }
 
 .edit-row {
-	display: flex;
-	gap: 8px;
-	flex-wrap: wrap;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .edit-row select {
-	min-width: 150px;
+  min-width: 150px;
 }
 
 .edit-row .task-input {
-	flex: 1;
-	min-width: 160px;
+  flex: 1;
+  min-width: 160px;
 }
 
 .edit-times {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 12.5px;
-	color: #6b6455;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12.5px;
+  color: #6b6455;
 }
 
 .edit-times input[type="time"] {
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 13px;
-	padding: 7px 8px;
-	border-radius: 6px;
-	border: 1px solid var(--panel-edge);
-	background: #fff;
-	color: var(--ink);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--panel-edge);
+  background: #fff;
+  color: var(--ink);
 }
 
 .edit-tag-row {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
 }
 
 .edit-actions {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	border-top: 1px dashed var(--panel-edge);
-	padding-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px dashed var(--panel-edge);
+  padding-top: 12px;
 }
 
 .edit-error {
-	color: var(--rust);
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 11px;
-	padding-left: 10pt;
-	max-width: 96pt;
-	flex: 1;
+  color: var(--rust);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  padding-left: 10pt;
+  max-width: 96pt;
+  flex: 1;
 }
 
 .btn-delete {
-	background: none;
-	border: 1px solid var(--rust);
-	color: var(--rust);
-	padding: 6px 12px;
-	border-radius: 6px;
-	font-size: 12px;
-	font-family: "Inter", sans-serif;
-	cursor: pointer;
+  background: none;
+  border: 1px solid var(--rust);
+  color: var(--rust);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-family: "Inter", sans-serif;
+  cursor: pointer;
 }
 
 .btn-delete:hover {
-	background: var(--rust);
-	color: #fff;
+  background: var(--rust);
+  color: #fff;
 }
 
 .edit-actions-right {
-	display: flex;
-	gap: 8px;
+  display: flex;
+  gap: 8px;
 }
 
 .btn-cancel {
-	background: none;
-	border: none;
-	color: #6b6455;
-	font-size: 12.5px;
-	font-family: "Inter", sans-serif;
-	cursor: pointer;
-	padding: 6px 10px;
+  background: none;
+  border: none;
+  color: #6b6455;
+  font-size: 12.5px;
+  font-family: "Inter", sans-serif;
+  cursor: pointer;
+  padding: 6px 10px;
 }
 
 .btn-cancel:hover {
-	color: var(--ink);
+  color: var(--ink);
 }
 
 .btn-save {
-	background: var(--ink);
-	color: var(--panel);
-	border: none;
-	padding: 7px 16px;
-	border-radius: 6px;
-	font-family: "Inter", sans-serif;
-	font-weight: 600;
-	font-size: 12.5px;
-	cursor: pointer;
+  background: var(--ink);
+  color: var(--panel);
+  border: none;
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
 }
 
 .btn-save:hover {
-	background: #3a3527;
+  background: #3a3527;
 }
 
 .edit-row .date-input {
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 13px;
-	align-self: center;
-	padding: 7px 8px;
-	border-radius: 6px;
-	border: 1px solid var(--panel-edge);
-	background: #fff;
-	color: var(--ink);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  align-self: center;
+  padding: 7px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--panel-edge);
+  background: #fff;
+  color: var(--ink);
 }

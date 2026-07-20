@@ -1,55 +1,55 @@
 .date-range-bar {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12px;
-	align-items: center;
-	margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
 }
 
 .dr-field {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 11px;
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	color: var(--slate);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--slate);
 }
 
 .dr-field input[type="date"] {
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 12.5px;
-	padding: 6px 8px;
-	border-radius: 6px;
-	border: 1px solid var(--graphite-light);
-	background: var(--graphite);
-	color: var(--text-hi);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12.5px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--graphite-light);
+  background: var(--graphite);
+  color: var(--text-hi);
 }
 
 .preset-group {
-	display: inline-flex;
-	gap: 6px;
-	margin-left: auto;
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
 }
 
 .preset-group button {
-	background: transparent;
-	border: 1px solid var(--graphite-light);
-	color: var(--text-dim);
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 11.5px;
-	padding: 5px 10px;
-	border-radius: 20px;
-	cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--graphite-light);
+  color: var(--text-dim);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  cursor: pointer;
 }
 
 .preset-group button:hover {
-	border-color: var(--brass-dim);
-	color: var(--text-hi);
+  border-color: var(--brass-dim);
+  color: var(--text-hi);
 }
 
 .preset-group button:focus-visible {
-	outline: 2px solid var(--brass);
-	outline-offset: 2px;
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
 }

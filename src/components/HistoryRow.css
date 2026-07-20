@@ -1,74 +1,74 @@
 .hrow {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	background: var(--panel);
-	color: var(--ink);
-	border-radius: 7px;
-	padding: 8px 12px;
-	margin-bottom: 6px;
-	position: relative;
-	cursor: pointer;
-	transition: box-shadow 0.12s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  position: relative;
+  cursor: pointer;
+  transition: box-shadow 0.12s ease;
 }
 
 .hrow::before {
-	content: "";
-	position: absolute;
-	left: -1px;
-	top: 0;
-	bottom: 0;
-	width: 5px;
-	background: var(--proj-color, var(--brass));
-	border-radius: 7px 0 0 7px;
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--proj-color, var(--brass));
+  border-radius: 7px 0 0 7px;
 }
 
 .hrow:hover {
-	box-shadow: 0 0 0 1.5px var(--proj-color, var(--brass));
+  box-shadow: 0 0 0 1.5px var(--proj-color, var(--brass));
 }
 
 .hrow-date {
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 11.5px;
-	color: #6b6455;
-	width: 52px;
-	flex-shrink: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  color: #6b6455;
+  width: 52px;
+  flex-shrink: 0;
 }
 
 .hrow-time {
-	font-family: "IBM Plex Mono", monospace;
-	font-size: 12px;
-	color: #6b6455;
-	width: 100px;
-	flex-shrink: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: #6b6455;
+  width: 100px;
+  flex-shrink: 0;
 }
 
 .hrow-pt {
-	flex: 1;
-	min-width: 0;
-	font-size: 13px;
-	font-weight: 500;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-	overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 
 .hrow-tags {
-	display: flex;
-	gap: 5px;
-	flex-shrink: 0;
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .hrow-tags .tag-more::before {
-	content: none;
+  content: none;
 }
 
 .hrow-dur {
-	font-family: "Roboto Slab", serif;
-	font-weight: 600;
-	font-size: 14px;
-	color: var(--ink);
-	text-align: right;
-	width: 56px;
-	flex-shrink: 0;
+  font-family: "Roboto Slab", serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+  text-align: right;
+  width: 56px;
+  flex-shrink: 0;
 }
