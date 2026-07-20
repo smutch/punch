@@ -160,7 +160,6 @@ function TagRow({
 				type="button"
 				className="tag-mgr-delete"
 				title="Delete tag"
-				aria-label="Delete tag"
 				onClick={() => {
 					if (tag.project_count === 0 && tag.segment_count === 0) {
 						void deleteTag(tag.id).then(onMutated);
@@ -169,7 +168,7 @@ function TagRow({
 					}
 				}}
 			>
-				🗑
+				Delete
 			</button>
 		</li>
 	);
@@ -208,7 +207,10 @@ export function TagManagerModal({ onClose }: { onClose: () => void }) {
 				onClick={(e) => e.stopPropagation()}
 			>
 				<div className="tag-mgr-header">
-					<h2>Manage Tags</h2>
+					<div>
+						<h2>Manage Tags</h2>
+						<p className="tag-mgr-helper">Click a tag to rename it.</p>
+					</div>
 					<button
 						type="button"
 						className="tag-mgr-close"
