@@ -3397,6 +3397,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "punch"
+version = "0.1.0"
+dependencies = [
+ "arrow",
+ "parquet",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "tauri-plugin-sql",
+]
+
+[[package]]
 name = "quick-xml"
 version = "0.41.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4945,21 +4960,6 @@ checksum = "c431b87111666e491a90baa837f914fb45cd5dc3c268591b0220ff5057f2085f"
 dependencies = [
  "num-conv",
  "time-core",
-]
-
-[[package]]
-name = "time-tracker"
-version = "0.1.0"
-dependencies = [
- "arrow",
- "parquet",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "tauri-plugin-sql",
 ]
 
 [[package]]

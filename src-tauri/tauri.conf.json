@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "time-tracker",
+  "productName": "punch",
   "version": "0.1.0",
-  "identifier": "com.smutch.time-tracker",
+  "identifier": "com.smutch.punch",
   "build": {
     "beforeDevCommand": "deno task dev",
     "devUrl": "http://localhost:1420",
@@ -11,15 +11,15 @@
   },
   "plugins": {
     "sql": {
-      "preload": ["sqlite:time-tracker.db"]
+      "preload": ["sqlite:punch.db"]
     }
   },
   "app": {
     "windows": [
       {
-        "title": "time-tracker",
+        "title": "punch",
         "width": 800,
-        "height": 600,
+        "height": 1200,
         "theme": "Light"
       }
     ],
