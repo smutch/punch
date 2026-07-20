@@ -1,8 +1,14 @@
 import "./ColorSwatches.css";
 
 export const SWATCHES = [
-	"#6FA97C", "#4C8A82", "#C79A44", "#BD5240",
-	"#8A9490", "#7C8AC4", "#C47CB0", "#B5915A",
+	"#6FA97C",
+	"#4C8A82",
+	"#C79A44",
+	"#BD5240",
+	"#8A9490",
+	"#7C8AC4",
+	"#C47CB0",
+	"#B5915A",
 ];
 
 export function ColorSwatches({

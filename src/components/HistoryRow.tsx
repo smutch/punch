@@ -4,8 +4,18 @@ import type { SegmentRow } from "../lib/types.ts";
 import "./HistoryRow.css";
 
 const MON = [
-	"Jan", "Feb", "Mar", "Apr", "May", "Jun",
-	"Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+	"Jan",
+	"Feb",
+	"Mar",
+	"Apr",
+	"May",
+	"Jun",
+	"Jul",
+	"Aug",
+	"Sep",
+	"Oct",
+	"Nov",
+	"Dec",
 ];
 
 export function HistoryRow({
@@ -40,7 +50,10 @@ export function HistoryRow({
 					</span>
 				))}
 				{extra > 0 && (
-					<span className="pill pill--seg tag-more" title={entry.tags.join(", ")}>
+					<span
+						className="pill pill--seg tag-more"
+						title={entry.tags.join(", ")}
+					>
 						+{extra}
 					</span>
 				)}

@@ -3,15 +3,15 @@ import { assert, assertEquals } from "jsr:@std/assert";
 import {
 	aggregateByProject,
 	aggregateByTag,
-	totalMins,
 	fmtDuration,
 	fromLocalDateInput,
 	fromLocalHHMM,
 	minsToLabel,
 	monthBounds,
+	todayBounds,
 	toLocalDateInput,
 	toLocalHHMM,
-	todayBounds,
+	totalMins,
 	weekBounds,
 } from "./time.ts";
 import type { SegmentRow } from "./types.ts";
@@ -136,7 +136,9 @@ Deno.test("aggregateByTag ignores segments with no tags", () => {
 
 Deno.test("aggregateByProject clamps negative duration to zero via Math.max", () => {
 	const rows = [seg(1, 1, "P", "#000", 100, 40, [])];
-	assertEquals(aggregateByProject(rows), [{ projectId: 1, projectName: "P", color: "#000", mins: 0 }]);
+	assertEquals(aggregateByProject(rows), [
+		{ projectId: 1, projectName: "P", color: "#000", mins: 0 },
+	]);
 });
 
 Deno.test("aggregateByTag clamps negative duration to zero via Math.max", () => {

@@ -11,7 +11,9 @@ function relativeLuminance(hex: string): number {
 	const g = parseInt(h.slice(2, 4), 16);
 	const b = parseInt(h.slice(4, 6), 16);
 	return (
-		0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(b)
+		0.2126 * srgbToLinear(r) +
+		0.7152 * srgbToLinear(g) +
+		0.0722 * srgbToLinear(b)
 	);
 }
 

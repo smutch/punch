@@ -79,9 +79,12 @@ export function fromLocalDateInput(value: string): number {
 	return Math.floor(new Date(y, m - 1, d, 0, 0, 0, 0).getTime() / 1000);
 }
 
-export function aggregateByProject(
-	segments: SegmentRow[],
-): Array<{ projectId: number; projectName: string; color: string; mins: number }> {
+export function aggregateByProject(segments: SegmentRow[]): Array<{
+	projectId: number;
+	projectName: string;
+	color: string;
+	mins: number;
+}> {
 	const map = new Map<
 		number,
 		{ projectId: number; projectName: string; color: string; mins: number }

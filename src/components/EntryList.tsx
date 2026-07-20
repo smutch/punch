@@ -33,11 +33,7 @@ export function EntryList({ segments }: { segments: SegmentRow[] }) {
 						onCancel={() => setEditingId(null)}
 					/>
 				) : (
-					<EntryItem
-						key={e.id}
-						entry={e}
-						onEdit={() => setEditingId(e.id)}
-					/>
+					<EntryItem key={e.id} entry={e} onEdit={() => setEditingId(e.id)} />
 				),
 			)}
 		</div>

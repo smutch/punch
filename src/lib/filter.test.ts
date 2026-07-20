@@ -34,7 +34,10 @@ Deno.test("filterSegments narrows by project id", () => {
 		...noFilters,
 		projects: new Set([2]),
 	});
-	assertEquals(result.map((r) => r.id), [2]);
+	assertEquals(
+		result.map((r) => r.id),
+		[2],
+	);
 });
 
 Deno.test("filterSegments narrows by segment tag", () => {
@@ -43,7 +46,10 @@ Deno.test("filterSegments narrows by segment tag", () => {
 		...noFilters,
 		tags: new Set(["research"]),
 	});
-	assertEquals(result.map((r) => r.id), [2]);
+	assertEquals(
+		result.map((r) => r.id),
+		[2],
+	);
 });
 
 Deno.test("filterSegments narrows by project tag via the projectTagsById map", () => {
@@ -56,7 +62,10 @@ Deno.test("filterSegments narrows by project tag via the projectTagsById map", (
 		...noFilters,
 		projectTags: new Set(["client-b"]),
 	});
-	assertEquals(result.map((r) => r.id), [2]);
+	assertEquals(
+		result.map((r) => r.id),
+		[2],
+	);
 });
 
 Deno.test("filterSegments combines project, tag, and project-tag filters with AND", () => {
@@ -74,5 +83,8 @@ Deno.test("filterSegments combines project, tag, and project-tag filters with AN
 		tags: new Set(["billable"]),
 		projectTags: new Set(["client-a"]),
 	});
-	assertEquals(result.map((r) => r.id), [1]);
+	assertEquals(
+		result.map((r) => r.id),
+		[1],
+	);
 });

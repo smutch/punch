@@ -1,4 +1,6 @@
 import Database from "@tauri-apps/plugin-sql";
+import { findTaskByName } from "./tasks.ts";
+import { todayBounds } from "./time.ts";
 import type {
 	OpenSegment,
 	Project,
@@ -8,8 +10,6 @@ import type {
 	Task,
 	UpdateSegmentInput,
 } from "./types.ts";
-import { todayBounds } from "./time.ts";
-import { findTaskByName } from "./tasks.ts";
 
 const DB_URI = "sqlite:time-tracker.db";
 let dbPromise: Promise<Database> | null = null;
@@ -149,7 +149,7 @@ export async function getOpenSegment(): Promise<OpenSegment | null> {
 	const conn = await db();
 	const rows = await conn.select<RawSeg[]>(
 		SEG_SQL +
-		" WHERE s.end_timestamp IS NULL ORDER BY s.start_timestamp DESC LIMIT 1;",
+			" WHERE s.end_timestamp IS NULL ORDER BY s.start_timestamp DESC LIMIT 1;",
 	);
 	if (rows.length === 0) return null;
 	return mapOpenSeg(rows[0]);
@@ -219,7 +219,7 @@ export async function getTodaySegments(): Promise<SegmentRow[]> {
 	const { start, end } = todayBounds(new Date());
 	const rows = await conn.select<RawSeg[]>(
 		SEG_SQL +
-		" WHERE s.end_timestamp IS NOT NULL AND s.start_timestamp >= ? AND s.start_timestamp < ? ORDER BY s.start_timestamp;",
+			" WHERE s.end_timestamp IS NOT NULL AND s.start_timestamp >= ? AND s.start_timestamp < ? ORDER BY s.start_timestamp;",
 		[start, end],
 	);
 	return rows.map(mapSegRow);
@@ -409,12 +409,14 @@ export async function setProjectTags(
 
 export async function listAllTagsWithCounts(): Promise<TagWithCounts[]> {
 	const conn = await db();
-	const rows = await conn.select<Array<{
-		id: number;
-		name: string;
-		project_count: number;
-		segment_count: number;
-	}>>(
+	const rows = await conn.select<
+		Array<{
+			id: number;
+			name: string;
+			project_count: number;
+			segment_count: number;
+		}>
+	>(
 		`SELECT tag.id, tag.name,
 		   COUNT(DISTINCT project_tag.project_id) AS project_count,
 		   COUNT(DISTINCT segment_tag.segment_id) AS segment_count

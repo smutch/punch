@@ -18,21 +18,20 @@ export function EntryItem({
 		>
 			<div className="stub-notch" />
 			<div className="stub-main">
-				<div className="stub-task">
-					{entry.task_name || "(no task noted)"}
-				</div>
+				<div className="stub-task">{entry.task_name || "(no task noted)"}</div>
 				<div className="stub-proj">{entry.project_name}</div>
 				{entry.tags.length > 0 && (
 					<div className="stub-tags">
 						{entry.tags.map((t) => (
-							<span className="pill pill--seg" key={t}>{t}</span>
+							<span className="pill pill--seg" key={t}>
+								{t}
+							</span>
 						))}
 					</div>
 				)}
 			</div>
 			<div className="stub-time">
-				{toLocalHHMM(entry.start_timestamp)}–
-				{toLocalHHMM(entry.end_timestamp)}
+				{toLocalHHMM(entry.start_timestamp)}–{toLocalHHMM(entry.end_timestamp)}
 			</div>
 			<div className="stub-dur">
 				{minsToLabel((entry.end_timestamp - entry.start_timestamp) / 60)}

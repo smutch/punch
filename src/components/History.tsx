@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSegmentsByRange } from "../lib/db.ts";
-import { useSegmentFilters } from "../lib/useSegmentFilters.ts";
 import { exportSegments } from "../lib/export.ts";
 import { useStore } from "../lib/store.tsx";
 import {
@@ -13,6 +12,7 @@ import {
 	weekBounds,
 } from "../lib/time.ts";
 import type { SegmentRow } from "../lib/types.ts";
+import { useSegmentFilters } from "../lib/useSegmentFilters.ts";
 import { EntryEditForm } from "./EntryEditForm.tsx";
 import { HistoryRow } from "./HistoryRow.tsx";
 import { HistorySidebar } from "./HistorySidebar.tsx";
@@ -43,9 +43,7 @@ export function History() {
 
 	const chipProjects = useMemo(
 		() =>
-			showArchived
-				? [...activeProjects, ...archivedProjects]
-				: activeProjects,
+			showArchived ? [...activeProjects, ...archivedProjects] : activeProjects,
 		[showArchived, activeProjects, archivedProjects],
 	);
 

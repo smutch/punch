@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import {
 	deleteTag,
 	findTagByName,
@@ -41,7 +41,11 @@ function TagRow({
 		}
 		const existingId = await findTagByName(norm);
 		if (existingId !== null && existingId !== tag.id) {
-			setState({ kind: "confirm-merge", targetId: existingId, targetName: norm });
+			setState({
+				kind: "confirm-merge",
+				targetId: existingId,
+				targetName: norm,
+			});
 		} else {
 			await renameTag(tag.id, norm);
 			await onMutated();
@@ -202,10 +206,7 @@ export function TagManagerModal({ onClose }: { onClose: () => void }) {
 
 	return (
 		<div className="tag-mgr-scrim" onClick={onClose}>
-			<div
-				className="tag-mgr-modal"
-				onClick={(e) => e.stopPropagation()}
-			>
+			<div className="tag-mgr-modal" onClick={(e) => e.stopPropagation()}>
 				<div className="tag-mgr-header">
 					<div>
 						<h2>Manage Tags</h2>
@@ -224,11 +225,14 @@ export function TagManagerModal({ onClose }: { onClose: () => void }) {
 					</button>
 				</div>
 				<ul className="tag-mgr-list">
-					{tags.length === 0 && (
-						<li className="tag-mgr-empty">No tags yet.</li>
-					)}
+					{tags.length === 0 && <li className="tag-mgr-empty">No tags yet.</li>}
 					{tags.map((tag) => (
-						<TagRow key={tag.id} tag={tag} onMutated={onMutated} closingRef={closingRef} />
+						<TagRow
+							key={tag.id}
+							tag={tag}
+							onMutated={onMutated}
+							closingRef={closingRef}
+						/>
 					))}
 				</ul>
 			</div>

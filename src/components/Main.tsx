@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { useSegmentFilters } from "../lib/useSegmentFilters.ts";
 import { useStore } from "../lib/store.tsx";
 import { totalMins } from "../lib/time.ts";
+import { useSegmentFilters } from "../lib/useSegmentFilters.ts";
 import { ActiveCard } from "./ActiveCard.tsx";
 import { EntryList } from "./EntryList.tsx";
 import { FilterBar } from "./FilterBar.tsx";

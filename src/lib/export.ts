@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { save, type DialogFilter } from "@tauri-apps/plugin-dialog";
+import { type DialogFilter, save } from "@tauri-apps/plugin-dialog";
 import type { SegmentRow } from "./types.ts";
 
 export type ExportFormat = "csv" | "parquet";

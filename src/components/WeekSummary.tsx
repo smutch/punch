@@ -34,7 +34,9 @@ export function WeekSummary({
 					</div>
 				);
 			})}
-			{projects.length === 0 && <div className="bars-muted">{error ?? "no projects"}</div>}
+			{projects.length === 0 && (
+				<div className="bars-muted">{error ?? "no projects"}</div>
+			)}
 		</div>
 	);
 }

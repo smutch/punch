@@ -4,10 +4,7 @@ import "./Header.css";
 
 export function Header() {
 	const { weekTotals } = useStore();
-	const totalMins = weekTotals.reduce(
-		(a, t) => a + t.mins,
-		0,
-	);
+	const totalMins = weekTotals.reduce((a, t) => a + t.mins, 0);
 	const today = new Date();
 	const label = today.toLocaleDateString(undefined, {
 		weekday: "long",

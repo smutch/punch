@@ -12,7 +12,14 @@ export function Sidebar({
 	selectedProjectId: number | null;
 	onSelectProject: (id: number) => void;
 }) {
-	const { weekTotals, lifetimeTotals, loading, error, activeProjects, archivedProjects } = useStore();
+	const {
+		weekTotals,
+		lifetimeTotals,
+		loading,
+		error,
+		activeProjects,
+		archivedProjects,
+	} = useStore();
 	const allProjects = [...activeProjects, ...archivedProjects];
 	const lifetimeMax = Math.max(60, ...lifetimeTotals.map((t) => t.mins ?? 0));
 	return (
@@ -24,11 +31,22 @@ export function Sidebar({
 			/>
 			<div className="week-summary">
 				<p className="ledger-title">This week</p>
-				<WeekSummary totals={weekTotals} projects={activeProjects} maxMins={WEEK_MAX_MINS} loading={loading} />
+				<WeekSummary
+					totals={weekTotals}
+					projects={activeProjects}
+					maxMins={WEEK_MAX_MINS}
+					loading={loading}
+				/>
 			</div>
 			<div className="lifetime-summary">
 				<p className="ledger-title">All time</p>
-				<WeekSummary totals={lifetimeTotals} projects={allProjects} maxMins={lifetimeMax} loading={loading} error={error} />
+				<WeekSummary
+					totals={lifetimeTotals}
+					projects={allProjects}
+					maxMins={lifetimeMax}
+					loading={loading}
+					error={error}
+				/>
 			</div>
 		</div>
 	);

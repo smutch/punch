@@ -1,7 +1,12 @@
-import { useState, type FormEvent } from "react";
-import { archiveProject, createProject, setProjectTags, updateProject } from "../lib/db.ts";
-import { useStore } from "../lib/store.tsx";
+import { type FormEvent, useState } from "react";
 import { pillTextColor } from "../lib/color.ts";
+import {
+	archiveProject,
+	createProject,
+	setProjectTags,
+	updateProject,
+} from "../lib/db.ts";
+import { useStore } from "../lib/store.tsx";
 import { minsToLabel } from "../lib/time.ts";
 import type { Project, ProjectTotal } from "../lib/types.ts";
 import { ColorSwatches, SWATCHES } from "./ColorSwatches.tsx";
@@ -19,7 +24,13 @@ export function ProjectList({
 	selectedProjectId: number | null;
 	onSelectProject: (id: number) => void;
 }) {
-	const { activeProjects, archivedProjects, todayTotals, allProjectTags, refresh } = useStore();
+	const {
+		activeProjects,
+		archivedProjects,
+		todayTotals,
+		allProjectTags,
+		refresh,
+	} = useStore();
 	const [adding, setAdding] = useState(false);
 	const [name, setName] = useState("");
 	const [color, setColor] = useState(SWATCHES[0]);
@@ -130,7 +141,9 @@ export function ProjectList({
 					<button
 						className="archive-toggle"
 						type="button"
-						title={p.archived_at == null ? "Archive project" : "Restore project"}
+						title={
+							p.archived_at == null ? "Archive project" : "Restore project"
+						}
 						onClick={(e) => {
 							e.stopPropagation();
 							void toggleArchive(p);
@@ -187,7 +200,9 @@ export function ProjectList({
 					/>
 					<ColorSwatches value={color} onChange={(c) => setColor(c)} />
 					<div className="add-actions">
-						<button type="submit" className="btn-save">Add</button>
+						<button type="submit" className="btn-save">
+							Add
+						</button>
 						<button
 							type="button"
 							className="btn-cancel"

@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import {
 	createSegment,
 	deleteSegment,
@@ -35,13 +35,18 @@ export function EntryEditForm({
 }) {
 	const { activeProjects, refresh } = useStore();
 	const [projectId, setProjectId] = useState<number>(
-		entry?.project_id ?? defaultProjectId ?? (projects ?? activeProjects)[0]?.id ?? -1,
+		entry?.project_id ??
+			defaultProjectId ??
+			(projects ?? activeProjects)[0]?.id ??
+			-1,
 	);
 	const [tasks, setTasks] = useState<Task[]>([]);
 	const [taskText, setTaskText] = useState(entry?.task_name ?? "");
 	const [dateStr, setDateStr] = useState(
 		toLocalDateInput(
-			entry ? entry.start_timestamp : defaultDate ?? Math.floor(Date.now() / 1000),
+			entry
+				? entry.start_timestamp
+				: (defaultDate ?? Math.floor(Date.now() / 1000)),
 		),
 	);
 	const [start, setStart] = useState(
@@ -103,7 +108,13 @@ export function EntryEditForm({
 				tags,
 			});
 		} else {
-			await createSegment({ projectId, taskId, start: startSec, end: endSec, tags });
+			await createSegment({
+				projectId,
+				taskId,
+				start: startSec,
+				end: endSec,
+				tags,
+			});
 		}
 		await refresh();
 		await onMutated?.();

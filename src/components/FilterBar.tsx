@@ -89,13 +89,21 @@ export function FilterBar({
 			/>
 			<FilterChipGroup
 				label="Segment tag"
-				items={availableTags.map((t) => ({ value: t, label: t, className: "pill pill--seg" }))}
+				items={availableTags.map((t) => ({
+					value: t,
+					label: t,
+					className: "pill pill--seg",
+				}))}
 				selected={filterTags}
 				onToggle={setFilterTags}
 			/>
 			<FilterChipGroup
 				label="Project tag"
-				items={availableProjectTags.map((t) => ({ value: t, label: t, className: "pill pill--proj" }))}
+				items={availableProjectTags.map((t) => ({
+					value: t,
+					label: t,
+					className: "pill pill--proj",
+				}))}
 				selected={filterProjectTags}
 				onToggle={setFilterProjectTags}
 			/>

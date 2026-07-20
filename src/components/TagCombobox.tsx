@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { pillTextColor } from "../lib/color";
 import "./TagCombobox.css";
 
@@ -54,7 +54,9 @@ export function TagCombobox({
 		onChange(value.filter((_, idx) => idx !== i));
 	}
 
-	function wrapClick<T extends { stopPropagation: () => void }>(fn: () => void) {
+	function wrapClick<T extends { stopPropagation: () => void }>(
+		fn: () => void,
+	) {
 		return (e: T) => {
 			if (stopPropagation) e.stopPropagation();
 			fn();
@@ -65,7 +67,9 @@ export function TagCombobox({
 		<div className="tag-row">
 			{value.map((t, i) => (
 				<span
-					className={variant === "project" ? "pill pill--proj" : "pill pill--seg"}
+					className={
+						variant === "project" ? "pill pill--proj" : "pill pill--seg"
+					}
 					style={variant === "project" ? projectStyle : undefined}
 					key={`${t}-${i}`}
 				>

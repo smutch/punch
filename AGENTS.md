@@ -6,22 +6,24 @@ Desktop time-tracking app. Tauri v2 shell (Rust backend) wrapping a React 19 + T
 
 - **Frontend:** React 19, TypeScript 5.8 (strict), Vite 7, React Compiler (babel plugin), plain CSS
 - **Backend:** Rust, Tauri v2, `tauri-plugin-sql` (SQLite), `tauri-plugin-opener`
-- **Package manager:** npm (run via `npm run`). `deno.lock` is kept for `deno test`; `just` is the day-to-day entry point for the full Tauri app.
+- **Package manager:** Deno (via `deno.json` + `deno.lock`). `package.json` removed; npm-based tooling is no longer required. `just` is the day-to-day entry point for the full Tauri app.
 - **DB:** SQLite via `tauri-plugin-sql`, preloaded in `tauri.conf.json` as `sqlite:time-tracker.db`. Migrations live in `src-tauri/sql/`.
 
 ## Commands
 
 ```bash
-npm run dev          # Vite dev server (port 1420, HMR on 1421)
-npm run build        # tsc + vite build
-npm run preview      # preview production build
-npm run tauri dev    # full app: Rust + frontend, hot reload
-npm run tauri build  # production desktop bundle
-deno test src/       # pure-helper tests in src/lib/*.test.ts (excluded from tsc)
+deno task dev        # Vite dev server (port 1420, HMR on 1421)
+deno task build      # tsc + vite build
+deno task preview    # preview production build
+deno task tauri dev  # full app: Rust + frontend, hot reload
+deno task tauri build # production desktop bundle
+deno task check      # Biome lint + format check
+deno task format     # Biome format --write
+deno task test       # pure-helper tests in src/lib/*.test.ts (excluded from tsc)
 just                 # alias for `deno task tauri dev` (see Justfile)
 ```
 
-`biome.json` configures Biome (tabs, double quotes) but is not yet wired into a script.
+`biome.json` configures Biome (tabs, double quotes); run `deno task check` / `deno task format`.
 
 ## Architecture
 

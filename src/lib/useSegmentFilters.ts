@@ -3,9 +3,7 @@ import { filterSegments } from "./filter.ts";
 import type { Project, SegmentRow } from "./types.ts";
 
 export function useSegmentFilters(segments: SegmentRow[], projects: Project[]) {
-	const [filterProjects, setFilterProjects] = useState<Set<number>>(
-		new Set(),
-	);
+	const [filterProjects, setFilterProjects] = useState<Set<number>>(new Set());
 	const [filterTags, setFilterTags] = useState<Set<string>>(new Set());
 	const [filterProjectTags, setFilterProjectTags] = useState<Set<string>>(
 		new Set(),
