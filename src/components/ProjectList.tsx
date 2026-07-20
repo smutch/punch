@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { archiveProject, createProject, setProjectTags, updateProject } from "../lib/db.ts";
 import { useStore } from "../lib/store.tsx";
+import { pillTextColor } from "../lib/color.ts";
 import { minsToLabel } from "../lib/time.ts";
 import type { Project, ProjectTotal } from "../lib/types.ts";
 import { ColorSwatches, SWATCHES } from "./ColorSwatches.tsx";
@@ -88,6 +89,8 @@ export function ProjectList({
 						availableTags={allProjectTags}
 						onChange={(next) => setEditTags(next)}
 						stopPropagation
+						variant="project"
+						color={editColor}
 					/>
 					<div className="add-actions">
 						<button
@@ -150,8 +153,12 @@ export function ProjectList({
 				{p.tags.length > 0 && (
 					<div className="project-tags">
 						{p.tags.map((tag) => (
-							<span className="tag" key={`${p.id}-${tag}`}>
-								#{tag}
+							<span
+								className="pill pill--proj"
+								key={`${p.id}-${tag}`}
+								style={{ background: p.color, color: pillTextColor(p.color) }}
+							>
+								{tag}
 							</span>
 						))}
 					</div>

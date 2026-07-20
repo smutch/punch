@@ -4,6 +4,7 @@ import type {
 	Project,
 	ProjectTotal,
 	SegmentRow,
+	TagWithCounts,
 	Task,
 	UpdateSegmentInput,
 } from "./types.ts";
@@ -404,4 +405,78 @@ export async function setProjectTags(
 			[projectId, tagId],
 		);
 	}
+}
+
+export async function listAllTagsWithCounts(): Promise<TagWithCounts[]> {
+	const conn = await db();
+	const rows = await conn.select<Array<{
+		id: number;
+		name: string;
+		project_count: number;
+		segment_count: number;
+	}>>(
+		`SELECT tag.id, tag.name,
+		   COUNT(DISTINCT project_tag.project_id) AS project_count,
+		   COUNT(DISTINCT segment_tag.segment_id) AS segment_count
+		 FROM tag
+		 LEFT JOIN project_tag ON project_tag.tag_id = tag.id
+		 LEFT JOIN segment_tag ON segment_tag.tag_id = tag.id
+		 GROUP BY tag.id
+		 ORDER BY tag.name;`,
+	);
+	return rows.map((r) => ({
+		id: r.id,
+		name: r.name,
+		project_count: Number(r.project_count),
+		segment_count: Number(r.segment_count),
+	}));
+}
+
+export async function findTagByName(name: string): Promise<number | null> {
+	const conn = await db();
+	const rows = await conn.select<Array<{ id: number }>>(
+		"SELECT id FROM tag WHERE name = ? LIMIT 1;",
+		[normalizeTag(name)],
+	);
+	return rows.length > 0 ? rows[0].id : null;
+}
+
+export async function renameTag(id: number, newName: string): Promise<void> {
+	const conn = await db();
+	const res = await conn.execute("UPDATE tag SET name = ? WHERE id = ?;", [
+		normalizeTag(newName),
+		id,
+	]);
+	if (res.rowsAffected === 0) {
+		throw new Error("Tag not found.");
+	}
+}
+
+export async function mergeTags(
+	sourceId: number,
+	targetId: number,
+): Promise<void> {
+	if (sourceId === targetId) return;
+	const conn = await db();
+	await conn.execute("BEGIN;");
+	try {
+		await conn.execute(
+			"INSERT OR IGNORE INTO segment_tag (segment_id, tag_id) SELECT segment_id, ? FROM segment_tag WHERE tag_id = ?;",
+			[targetId, sourceId],
+		);
+		await conn.execute(
+			"INSERT OR IGNORE INTO project_tag (project_id, tag_id) SELECT project_id, ? FROM project_tag WHERE tag_id = ?;",
+			[targetId, sourceId],
+		);
+		await conn.execute("DELETE FROM tag WHERE id = ?;", [sourceId]);
+		await conn.execute("COMMIT;");
+	} catch (err) {
+		await conn.execute("ROLLBACK;").catch(() => {});
+		throw err;
+	}
+}
+
+export async function deleteTag(id: number): Promise<void> {
+	const conn = await db();
+	await conn.execute("DELETE FROM tag WHERE id = ?;", [id]);
 }

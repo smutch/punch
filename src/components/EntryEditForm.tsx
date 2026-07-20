@@ -166,6 +166,7 @@ export function EntryEditForm({
 					/>
 				</div>
 				<TagCombobox
+					variant="segment"
 					value={tags}
 					availableTags={availableTags}
 					onChange={setTags}

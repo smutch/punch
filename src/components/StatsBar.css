@@ -76,6 +76,23 @@
 }
 
 .stat-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.stat-tag .pill--seg {
+	border-color: rgba(244, 240, 230, 0.22);
+	background: rgba(244, 240, 230, 0.05);
+	color: var(--text-dim);
+}
+
+.stat-tag .pill--seg:hover {
+	border-color: var(--brass-dim);
+	color: var(--text-hi);
+}
+
+.stat-tag-mins {
 	font-family: "IBM Plex Mono", monospace;
 	font-size: 11px;
 	color: var(--text-dim);

@@ -49,3 +49,10 @@ export type UpdateSegmentInput = {
 	end: number;
 	tags: string[];
 };
+
+export type TagWithCounts = {
+	id: number;
+	name: string;
+	project_count: number;
+	segment_count: number;
+};

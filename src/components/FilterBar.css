@@ -1,8 +1,8 @@
 .filter-bar {
 	display: flex;
-	flex-wrap: wrap;
+	flex-flow: column;
 	gap: 14px;
-	align-items: center;
+	align-items: start;
 	margin-bottom: 16px;
 	padding-bottom: 14px;
 	border-bottom: 1px solid var(--graphite-light);
@@ -55,6 +55,40 @@
 	border-color: var(--brass);
 	color: var(--ink);
 	font-weight: 600;
+}
+
+.chip-filter.pill--seg {
+	border-color: rgba(244, 240, 230, 0.22);
+	background: rgba(244, 240, 230, 0.05);
+	color: var(--text-dim);
+}
+
+.chip-filter.pill--seg:hover {
+	border-color: var(--brass-dim);
+	color: var(--text-hi);
+}
+
+.chip-filter.pill--seg.active {
+	background: var(--brass);
+	border-color: var(--brass);
+	color: var(--ink);
+}
+
+.chip-filter.pill--proj {
+	background: var(--slate);
+	border-color: var(--slate);
+	color: var(--panel);
+}
+
+.chip-filter.pill--proj:hover {
+	background: #9ba6a1;
+	border-color: #9ba6a1;
+}
+
+.chip-filter.pill--proj.active {
+	background: var(--brass);
+	border-color: var(--brass);
+	color: var(--ink);
 }
 
 .chip-filter .dot {

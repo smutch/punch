@@ -31,6 +31,13 @@ pub fn run() {
         kind: MigrationKind::Up,
     });
 
+    migrations.push(Migration {
+        version: 4,
+        description: "tag_name_unique",
+        sql: include_str!("../sql/0003_tag_name_unique.sql"),
+        kind: MigrationKind::Up,
+    });
+
     tauri::Builder::default()
         .plugin(
             tauri_plugin_sql::Builder::default()

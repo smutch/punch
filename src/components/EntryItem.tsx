@@ -25,7 +25,7 @@ export function EntryItem({
 				{entry.tags.length > 0 && (
 					<div className="stub-tags">
 						{entry.tags.map((t) => (
-							<span className="tag" key={t}>{t}</span>
+							<span className="pill pill--seg" key={t}>{t}</span>
 						))}
 					</div>
 				)}

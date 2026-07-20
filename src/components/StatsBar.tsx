@@ -48,7 +48,8 @@ export function StatsBar({
 			<div className="stats-tags">
 				{tagAgg.slice(0, 8).map((t) => (
 					<span className="stat-tag" key={t.tag}>
-						#{t.tag} {minsToLabel(t.mins)}
+						<span className="pill pill--seg">{t.tag}</span>
+						<span className="stat-tag-mins">{minsToLabel(t.mins)}</span>
 					</span>
 				))}
 			</div>

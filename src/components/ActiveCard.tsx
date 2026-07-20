@@ -167,6 +167,7 @@ export function ActiveCard({
 			</div>
 
 			<TagCombobox
+				variant="segment"
 				value={tags}
 				availableTags={availableTags}
 				onChange={(next) => void commitTags(next)}

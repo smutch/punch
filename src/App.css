@@ -12,6 +12,35 @@
 	--slate: #8a9490;
 	--text-hi: #f4f0e6;
 	--text-dim: #b7beb9;
+	--scrim: rgba(0, 0, 0, 0.55);
+}
+
+.pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 10.5px;
+	padding: 3px 8px;
+	border-radius: 20px;
+	white-space: nowrap;
+	line-height: 1;
+}
+
+.pill--seg {
+	border: 1px solid rgba(34, 32, 27, 0.25);
+	background: rgba(34, 32, 27, 0.04);
+	color: #514b3e;
+}
+
+.pill--seg::before {
+	content: "#";
+	opacity: 0.5;
+	margin-right: 1px;
+}
+
+.pill--proj {
+	background: var(--proj-color, var(--brass));
 }
 
 * {

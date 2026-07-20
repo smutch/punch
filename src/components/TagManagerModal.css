@@ -1,0 +1,180 @@
+.tag-mgr-scrim {
+	position: fixed;
+	inset: 0;
+	background: var(--scrim);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 100;
+}
+
+.tag-mgr-modal {
+	background: var(--graphite);
+	border: 1px solid var(--graphite-light);
+	border-radius: 10px;
+	width: 420px;
+	max-height: 70vh;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.tag-mgr-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16px 20px 12px;
+	border-bottom: 1px solid var(--graphite-light);
+	flex-shrink: 0;
+}
+
+.tag-mgr-header h2 {
+	margin: 0;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--text-dim);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.tag-mgr-close {
+	background: none;
+	border: none;
+	color: var(--text-dim);
+	font-size: 18px;
+	cursor: pointer;
+	padding: 0 2px;
+	line-height: 1;
+}
+
+.tag-mgr-close:hover {
+	color: var(--text-hi);
+}
+
+.tag-mgr-list {
+	list-style: none;
+	margin: 0;
+	padding: 8px 0;
+	overflow-y: auto;
+}
+
+.tag-mgr-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 20px;
+	min-height: 36px;
+}
+
+.tag-mgr-row:hover {
+	background: var(--graphite-light);
+}
+
+.tag-mgr-row--editing {
+	background: var(--graphite-light);
+}
+
+.tag-mgr-row--confirming {
+	flex-wrap: wrap;
+	background: var(--graphite-light);
+	padding-bottom: 12px;
+}
+
+.tag-mgr-name {
+	font-size: 13px;
+	color: var(--text-hi);
+	font-family: "IBM Plex Mono", monospace;
+}
+
+.tag-mgr-name--clickable {
+	background: none;
+	border: none;
+	cursor: pointer;
+	padding: 0;
+	text-align: left;
+	flex: 1;
+}
+
+.tag-mgr-name--clickable:hover {
+	color: var(--brass-dim);
+}
+
+.tag-mgr-counts {
+	font-size: 11px;
+	color: var(--text-dim);
+	white-space: nowrap;
+	margin-left: auto;
+	flex-shrink: 0;
+}
+
+.tag-mgr-delete {
+	background: none;
+	border: none;
+	color: var(--text-dim);
+	cursor: pointer;
+	font-size: 13px;
+	padding: 0 2px;
+	flex-shrink: 0;
+	line-height: 1;
+}
+
+.tag-mgr-delete:hover {
+	color: var(--rust);
+}
+
+.tag-mgr-input {
+	flex: 1;
+	background: var(--ink);
+	border: 1px solid var(--brass-dim);
+	border-radius: 4px;
+	color: var(--text-hi);
+	font-family: "IBM Plex Mono", monospace;
+	font-size: 13px;
+	padding: 3px 8px;
+	outline: none;
+}
+
+.tag-mgr-confirm-msg {
+	font-size: 11px;
+	color: var(--text-dim);
+	flex-basis: 100%;
+	padding: 4px 0 8px;
+}
+
+.tag-mgr-actions {
+	display: flex;
+	gap: 8px;
+}
+
+.tag-mgr-btn {
+	border: none;
+	border-radius: 4px;
+	font-size: 11px;
+	padding: 4px 12px;
+	cursor: pointer;
+	font-family: "IBM Plex Mono", monospace;
+}
+
+.tag-mgr-btn--danger {
+	background: var(--rust);
+	color: var(--text-hi);
+}
+
+.tag-mgr-btn--merge {
+	background: var(--brass-dim);
+	color: var(--text-hi);
+}
+
+.tag-mgr-btn--cancel {
+	background: none;
+	border: 1px solid var(--graphite-light);
+	color: var(--text-dim);
+}
+
+.tag-mgr-empty {
+	padding: 20px;
+	color: var(--text-dim);
+	font-size: 13px;
+	text-align: center;
+	font-family: "IBM Plex Mono", monospace;
+}
