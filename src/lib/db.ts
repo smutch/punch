@@ -11,7 +11,7 @@ import type {
   UpdateSegmentInput,
 } from "./types.ts";
 
-const DB_URI = "sqlite:time-tracker.db";
+const DB_URI = "sqlite:punch.db";
 let dbPromise: Promise<Database> | null = null;
 
 function db(): Promise<Database> {

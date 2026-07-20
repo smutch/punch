@@ -150,7 +150,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(
             tauri_plugin_sql::Builder::default()
-                .add_migrations("sqlite:time-tracker.db", migrations)
+                .add_migrations("sqlite:punch.db", migrations)
                 .build(),
         )
         .plugin(tauri_plugin_opener::init())

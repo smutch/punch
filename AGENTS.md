@@ -7,7 +7,7 @@ Desktop time-tracking app. Tauri v2 shell (Rust backend) wrapping a React 19 + T
 - **Frontend:** React 19, TypeScript 5.8 (strict), Vite 7, React Compiler (babel plugin), plain CSS
 - **Backend:** Rust, Tauri v2, `tauri-plugin-sql` (SQLite), `tauri-plugin-opener`
 - **Package manager:** Deno (via `deno.json` + `deno.lock`). `package.json` removed; npm-based tooling is no longer required. `just` is the day-to-day entry point for the full Tauri app.
-- **DB:** SQLite via `tauri-plugin-sql`, preloaded in `tauri.conf.json` as `sqlite:time-tracker.db`. Migrations live in `src-tauri/sql/`.
+- **DB:** SQLite via `tauri-plugin-sql`, preloaded in `tauri.conf.json` as `sqlite:punch.db`. Migrations live in `src-tauri/sql/`.
 
 ## Commands
 
@@ -49,7 +49,7 @@ src-tauri/
   sql/0001_test_data.sql
   sql/0002_project_color.sql  # adds project.color, project.archived_at
   capabilities/default.json  # Tauri v2 capability permissions
-  tauri.conf.json      # app/window/bundle; preloads sqlite:time-tracker.db
+  tauri.conf.json      # app/window/bundle; preloads sqlite:punch.db
 ```
 
 **Flow:** React talks to SQLite directly via `@tauri-apps/plugin-sql`. All data access is concentrated in `src/lib/db.ts`; the rest of the app imports from there. No Rust commands yet — the DB is local and single-user, so SQLite FK/NOT NULL constraints are the trust boundary. The shared store (`src/lib/store.tsx`) fetches once on mount and exposes `refresh()` after every mutation.

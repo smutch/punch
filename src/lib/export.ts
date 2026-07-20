@@ -38,7 +38,7 @@ export function toExportRows(segments: SegmentRow[]): ExportRow[] {
 export async function exportSegments(segments: SegmentRow[]): Promise<void> {
   const path = await save({
     title: "Export segments",
-    defaultPath: "time-tracker-export",
+    defaultPath: "punch-export",
     filters: FILTERS,
   });
   if (!path) return;
