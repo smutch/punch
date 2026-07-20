@@ -18,8 +18,8 @@
     "windows": [
       {
         "title": "punch",
-        "width": 800,
-        "height": 1200,
+        "width": 950,
+        "height": 800,
         "theme": "Light"
       }
     ],
