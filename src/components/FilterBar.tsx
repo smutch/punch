@@ -55,6 +55,7 @@ export function FilterBar({
 	filterProjectTags,
 	setFilterProjectTags,
 	availableProjectTags,
+	onManageTags,
 }: {
 	projects?: Project[];
 	filterProjects: Set<number>;
@@ -65,6 +66,7 @@ export function FilterBar({
 	filterProjectTags: Set<string>;
 	setFilterProjectTags: (s: Set<string>) => void;
 	availableProjectTags: string[];
+	onManageTags?: () => void;
 }) {
 	const { activeProjects } = useStore();
 	const projectItems = (projects ?? activeProjects).map((p) => ({
@@ -97,10 +99,34 @@ export function FilterBar({
 				selected={filterProjectTags}
 				onToggle={setFilterProjectTags}
 			/>
-			{anyActive && (
+			{onManageTags && (
+				<div className="filter-actions">
+					<button
+						type="button"
+						className="filter-manage-tags"
+						onClick={onManageTags}
+					>
+						⚙ Manage tags
+					</button>
+					{anyActive && (
+						<button
+							type="button"
+							className="filter-clear"
+							onClick={() => {
+								setFilterProjects(new Set());
+								setFilterTags(new Set());
+								setFilterProjectTags(new Set());
+							}}
+						>
+							Clear filters ×
+						</button>
+					)}
+				</div>
+			)}
+			{!onManageTags && anyActive && (
 				<button
 					type="button"
-					className="filter-clear"
+					className="filter-clear filter-clear--solo"
 					onClick={() => {
 						setFilterProjects(new Set());
 						setFilterTags(new Set());

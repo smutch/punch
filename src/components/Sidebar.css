@@ -2,19 +2,3 @@
 .lifetime-summary {
 	margin-top: 24px;
 }
-
-.manage-tags-btn {
-	background: none;
-	border: none;
-	color: var(--text-dim);
-	font-size: 11px;
-	cursor: pointer;
-	padding: 6px 0 10px;
-	text-align: left;
-	width: 100%;
-	letter-spacing: 0.03em;
-}
-
-.manage-tags-btn:hover {
-	color: var(--text-hi);
-}

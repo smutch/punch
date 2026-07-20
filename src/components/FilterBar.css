@@ -97,6 +97,14 @@
 	border-radius: 50%;
 }
 
+.filter-actions {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.filter-manage-tags,
 .filter-clear {
 	background: none;
 	border: none;
@@ -105,9 +113,14 @@
 	font-family: "Inter", sans-serif;
 	cursor: pointer;
 	text-decoration: underline;
-	margin-left: auto;
+	white-space: nowrap;
 }
 
+.filter-manage-tags:hover,
 .filter-clear:hover {
 	color: var(--text-hi);
+}
+
+.filter-clear--solo {
+	margin-left: auto;
 }

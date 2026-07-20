@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useSegmentFilters } from "../lib/useSegmentFilters.ts";
 import { useStore } from "../lib/store.tsx";
 import { totalMins } from "../lib/time.ts";
@@ -6,6 +6,7 @@ import { ActiveCard } from "./ActiveCard.tsx";
 import { EntryList } from "./EntryList.tsx";
 import { FilterBar } from "./FilterBar.tsx";
 import { LogHeader } from "./LogHeader.tsx";
+import { TagManagerModal } from "./TagManagerModal.tsx";
 import "./Main.css";
 
 export function Main({
@@ -33,6 +34,7 @@ export function Main({
 		filtered,
 		anyActive,
 	} = useSegmentFilters(todaySegments, allProjects);
+	const [managingTags, setManagingTags] = useState(false);
 
 	return (
 		<div>
@@ -50,8 +52,12 @@ export function Main({
 				filterProjectTags={filterProjectTags}
 				setFilterProjectTags={setFilterProjectTags}
 				availableProjectTags={availableProjectTags}
+				onManageTags={() => setManagingTags(true)}
 			/>
 			<EntryList segments={filtered} />
+			{managingTags && (
+				<TagManagerModal onClose={() => setManagingTags(false)} />
+			)}
 		</div>
 	);
 }

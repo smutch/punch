@@ -1,7 +1,5 @@
-import { useState } from "react";
 import { useStore } from "../lib/store.tsx";
 import { ProjectList } from "./ProjectList.tsx";
-import { TagManagerModal } from "./TagManagerModal.tsx";
 import { WeekSummary } from "./WeekSummary.tsx";
 import "./Sidebar.css";
 
@@ -15,7 +13,6 @@ export function Sidebar({
 	onSelectProject: (id: number) => void;
 }) {
 	const { weekTotals, lifetimeTotals, loading, error, activeProjects, archivedProjects } = useStore();
-	const [managingTags, setManagingTags] = useState(false);
 	const allProjects = [...activeProjects, ...archivedProjects];
 	const lifetimeMax = Math.max(60, ...lifetimeTotals.map((t) => t.mins ?? 0));
 	return (
@@ -25,13 +22,6 @@ export function Sidebar({
 				selectedProjectId={selectedProjectId}
 				onSelectProject={onSelectProject}
 			/>
-			<button
-				type="button"
-				className="manage-tags-btn"
-				onClick={() => setManagingTags(true)}
-			>
-				⚙ Manage tags
-			</button>
 			<div className="week-summary">
 				<p className="ledger-title">This week</p>
 				<WeekSummary totals={weekTotals} projects={activeProjects} maxMins={WEEK_MAX_MINS} loading={loading} />
@@ -40,9 +30,6 @@ export function Sidebar({
 				<p className="ledger-title">All time</p>
 				<WeekSummary totals={lifetimeTotals} projects={allProjects} maxMins={lifetimeMax} loading={loading} error={error} />
 			</div>
-			{managingTags && (
-				<TagManagerModal onClose={() => setManagingTags(false)} />
-			)}
 		</div>
 	);
 }
