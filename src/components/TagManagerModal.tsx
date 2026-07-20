@@ -29,6 +29,7 @@ function TagRow({
 
 	async function commitRename() {
 		if (closingRef.current) {
+			closingRef.current = false;
 			setState({ kind: "idle" });
 			return;
 		}
@@ -52,7 +53,6 @@ function TagRow({
 		if (state.kind !== "confirm-merge") return;
 		await mergeTags(tag.id, state.targetId);
 		await onMutated();
-		setState({ kind: "idle" });
 	}
 
 	async function confirmDelete() {

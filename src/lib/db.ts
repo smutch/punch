@@ -443,10 +443,13 @@ export async function findTagByName(name: string): Promise<number | null> {
 
 export async function renameTag(id: number, newName: string): Promise<void> {
 	const conn = await db();
-	await conn.execute("UPDATE tag SET name = ? WHERE id = ?;", [
+	const res = await conn.execute("UPDATE tag SET name = ? WHERE id = ?;", [
 		normalizeTag(newName),
 		id,
 	]);
+	if (res.rowsAffected === 0) {
+		throw new Error("Tag not found.");
+	}
 }
 
 export async function mergeTags(
