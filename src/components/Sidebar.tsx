@@ -8,9 +8,11 @@ const WEEK_MAX_MINS = 8 * 60;
 export function Sidebar({
   selectedProjectId,
   onSelectProject,
+  onProjectDeleted,
 }: {
   selectedProjectId: number | null;
   onSelectProject: (id: number) => void;
+  onProjectDeleted?: (id: number) => void;
 }) {
   const {
     weekTotals,
@@ -28,6 +30,7 @@ export function Sidebar({
       <ProjectList
         selectedProjectId={selectedProjectId}
         onSelectProject={onSelectProject}
+        onProjectDeleted={onProjectDeleted}
       />
       <div className="week-summary">
         <p className="ledger-title">This week</p>

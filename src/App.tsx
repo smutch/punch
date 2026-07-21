@@ -40,6 +40,9 @@ function Layout() {
             onSelectProject={(id) => {
               if (!openSegment) setDraftProjectId(id);
             }}
+            onProjectDeleted={(id) => {
+              if (draftProjectId === id) setDraftProjectId(null);
+            }}
           />
           <div className="main">
             <Main
