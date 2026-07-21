@@ -12,13 +12,9 @@ export function EntryList({ segments }: { segments: SegmentRow[] }) {
   const running = openSegment != null;
 
   async function repeat(entry: SegmentRow) {
-    try {
-      const id = await punchIn(entry.project_id, entry.task_id);
-      if (entry.tags.length) await setSegmentTags(id, entry.tags);
-      await refresh();
-    } catch {
-      await refresh();
-    }
+    const id = await punchIn(entry.project_id, entry.task_id);
+    if (entry.tags.length) await setSegmentTags(id, entry.tags);
+    await refresh();
   }
 
   if (todaySegments.length === 0) {
