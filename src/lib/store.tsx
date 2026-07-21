@@ -36,6 +36,7 @@ export type Store = {
   segmentsVersion: number;
   refresh: () => Promise<void>;
   clearError: () => void;
+  setError: (error: string | null) => void;
 };
 
 const StoreContext = createContext<Store | null>(null);
@@ -94,6 +95,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       segmentsVersion,
       refresh,
       clearError: () => setError(null),
+      setError,
     }),
     [
       loading,

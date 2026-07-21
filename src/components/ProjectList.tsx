@@ -33,6 +33,7 @@ export function ProjectList({
     todayTotals,
     allProjectTags,
     refresh,
+    setError,
   } = useStore();
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
@@ -68,8 +69,7 @@ export function ProjectList({
         onProjectDeleted?.(id);
       }
     } catch (err) {
-      setDeletingId(null);
-      throw err;
+      setError(err instanceof Error ? err.message : String(err));
     }
   }
 
