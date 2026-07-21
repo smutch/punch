@@ -49,7 +49,7 @@ export function ActiveCard({
     let cancelled = false;
     void (async () => {
       const t = await listTasksForProject(projectId);
-      if (!cancelled) setTasks(t);
+      if (!cancelled) setTasks([...new Set(t)]);
     })();
     return () => {
       cancelled = true;
