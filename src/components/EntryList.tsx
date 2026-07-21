@@ -6,7 +6,7 @@ import { EntryItem } from "./EntryItem.tsx";
 import "./EntryList.css";
 
 export function EntryList({ segments }: { segments: SegmentRow[] }) {
-  const { todaySegments } = useStore();
+  const { todaySegments, openSegment } = useStore();
   const [editingId, setEditingId] = useState<number | null>(null);
 
   if (todaySegments.length === 0) {
@@ -33,7 +33,13 @@ export function EntryList({ segments }: { segments: SegmentRow[] }) {
             onCancel={() => setEditingId(null)}
           />
         ) : (
-          <EntryItem key={e.id} entry={e} onEdit={() => setEditingId(e.id)} />
+          <EntryItem
+            key={e.id}
+            entry={e}
+            onEdit={() => setEditingId(e.id)}
+            running={openSegment !== null}
+            onRepeat={() => {}}
+          />
         ),
       )}
     </div>

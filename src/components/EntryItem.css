@@ -81,3 +81,28 @@
   text-align: right;
   min-width: 56px;
 }
+
+.stub-repeat {
+  font-family: "Roboto Slab", serif;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--proj-color, var(--brass));
+  background: #fff;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    box-shadow 0.12s ease,
+    opacity 0.12s ease;
+}
+
+.stub-repeat:hover:not(:disabled) {
+  box-shadow: 0 0 0 1.5px var(--proj-color, var(--brass));
+}
+
+.stub-repeat:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}

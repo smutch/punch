@@ -6,9 +6,13 @@ import "./EntryItem.css";
 export function EntryItem({
   entry,
   onEdit,
+  running,
+  onRepeat,
 }: {
   entry: SegmentRow;
   onEdit: () => void;
+  running: boolean;
+  onRepeat: (entry: SegmentRow) => void;
 }) {
   return (
     <div
@@ -30,6 +34,18 @@ export function EntryItem({
           </div>
         )}
       </div>
+      <button
+        type="button"
+        className="stub-repeat"
+        title="Start a new entry from this one"
+        disabled={running}
+        onClick={(e) => {
+          e.stopPropagation();
+          onRepeat(entry);
+        }}
+      >
+        ↻
+      </button>
       <div className="stub-time">
         {toLocalHHMM(entry.start_timestamp)}–{toLocalHHMM(entry.end_timestamp)}
       </div>
