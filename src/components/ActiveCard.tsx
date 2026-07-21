@@ -156,6 +156,7 @@ export function ActiveCard({
             if (e.key === "Enter") {
               e.preventDefault();
               void commitTask();
+              void onPunch();
             }
           }}
         />
