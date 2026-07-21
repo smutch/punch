@@ -37,7 +37,8 @@ export function EntryItem({
       <button
         type="button"
         className="stub-repeat"
-        title="Start a new entry from this one"
+        title="Repeat this entry"
+        aria-label="Repeat this entry"
         disabled={running}
         onClick={(e) => {
           e.stopPropagation();
