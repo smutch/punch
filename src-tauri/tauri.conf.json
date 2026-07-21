@@ -9,11 +9,6 @@
     "beforeBuildCommand": "deno task build",
     "frontendDist": "../dist"
   },
-  "plugins": {
-    "sql": {
-      "preload": ["sqlite:punch.db"]
-    }
-  },
   "app": {
     "windows": [
       {

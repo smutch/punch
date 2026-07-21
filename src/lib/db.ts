@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import Database from "@tauri-apps/plugin-sql";
 import { findTaskByName } from "./tasks.ts";
 import { todayBounds } from "./time.ts";
@@ -11,7 +12,7 @@ import type {
   UpdateSegmentInput,
 } from "./types.ts";
 
-const DB_URI = "sqlite:punch.db";
+const DB_URI = import.meta.env.DEV ? "sqlite:punch-dev.db" : "sqlite:punch.db";
 let dbPromise: Promise<Database> | null = null;
 
 function db(): Promise<Database> {

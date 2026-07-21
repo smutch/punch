@@ -2,6 +2,11 @@ use std::fs::File;
 use std::io::Write;
 use std::sync::Arc;
 
+#[cfg(debug_assertions)]
+const DB_URI: &str = "sqlite:punch-dev.db";
+#[cfg(not(debug_assertions))]
+const DB_URI: &str = "sqlite:punch.db";
+
 use arrow::array::{Float64Array, Int64Array, StringArray};
 use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
@@ -150,7 +155,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(
             tauri_plugin_sql::Builder::default()
-                .add_migrations("sqlite:punch.db", migrations)
+                .add_migrations(DB_URI, migrations)
                 .build(),
         )
         .plugin(tauri_plugin_opener::init())
