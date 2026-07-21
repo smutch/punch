@@ -100,28 +100,21 @@ export async function archiveProject(
 
 export async function deleteProject(id: number): Promise<void> {
   const conn = await db();
-  await conn.execute("BEGIN;");
-  try {
-    const res = await conn.execute(
-      "DELETE FROM project WHERE id = ? AND archived_at IS NOT NULL;",
-      [id],
-    );
-    if (res.rowsAffected === 0) {
-      throw new Error("Project not found or is not archived.");
-    }
-    await conn.execute(
-      `DELETE FROM tag
-       WHERE id NOT IN (
-         SELECT tag_id FROM project_tag
-         UNION
-         SELECT tag_id FROM segment_tag
-       );`,
-    );
-    await conn.execute("COMMIT;");
-  } catch (err) {
-    await conn.execute("ROLLBACK;").catch(() => {});
-    throw err;
+  const res = await conn.execute(
+    "DELETE FROM project WHERE id = ? AND archived_at IS NOT NULL;",
+    [id],
+  );
+  if (res.rowsAffected === 0) {
+    throw new Error("Project not found or is not archived.");
   }
+  await conn.execute(
+    `DELETE FROM tag
+     WHERE id NOT IN (
+       SELECT tag_id FROM project_tag
+       UNION
+       SELECT tag_id FROM segment_tag
+     );`,
+  );
 }
 
 type RawSeg = {
@@ -487,22 +480,15 @@ export async function mergeTags(
 ): Promise<void> {
   if (sourceId === targetId) return;
   const conn = await db();
-  await conn.execute("BEGIN;");
-  try {
-    await conn.execute(
-      "INSERT OR IGNORE INTO segment_tag (segment_id, tag_id) SELECT segment_id, ? FROM segment_tag WHERE tag_id = ?;",
-      [targetId, sourceId],
-    );
-    await conn.execute(
-      "INSERT OR IGNORE INTO project_tag (project_id, tag_id) SELECT project_id, ? FROM project_tag WHERE tag_id = ?;",
-      [targetId, sourceId],
-    );
-    await conn.execute("DELETE FROM tag WHERE id = ?;", [sourceId]);
-    await conn.execute("COMMIT;");
-  } catch (err) {
-    await conn.execute("ROLLBACK;").catch(() => {});
-    throw err;
-  }
+  await conn.execute(
+    "INSERT OR IGNORE INTO segment_tag (segment_id, tag_id) SELECT segment_id, ? FROM segment_tag WHERE tag_id = ?;",
+    [targetId, sourceId],
+  );
+  await conn.execute(
+    "INSERT OR IGNORE INTO project_tag (project_id, tag_id) SELECT project_id, ? FROM project_tag WHERE tag_id = ?;",
+    [targetId, sourceId],
+  );
+  await conn.execute("DELETE FROM tag WHERE id = ?;", [sourceId]);
 }
 
 export async function deleteTag(id: number): Promise<void> {
