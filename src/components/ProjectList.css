@@ -172,3 +172,34 @@
 .edit-toggle {
   margin-left: 2px;
 }
+
+.project-item--confirming {
+  background: rgba(255, 0, 0, 0.06);
+  cursor: default;
+}
+
+.delete-warning {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.delete-toggle {
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.delete-toggle:hover {
+  color: #c44;
+}
+
+.add-actions .btn-delete {
+  background: #c44;
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  cursor: pointer;
+}

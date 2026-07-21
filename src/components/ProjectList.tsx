@@ -3,6 +3,7 @@ import { pillTextColor } from "../lib/color.ts";
 import {
   archiveProject,
   createProject,
+  deleteProject,
   setProjectTags,
   updateProject,
 } from "../lib/db.ts";
@@ -20,9 +21,11 @@ function minsFor(totals: ProjectTotal[], projectId: number): number {
 export function ProjectList({
   selectedProjectId,
   onSelectProject,
+  onProjectDeleted,
 }: {
   selectedProjectId: number | null;
   onSelectProject: (id: number) => void;
+  onProjectDeleted?: (id: number) => void;
 }) {
   const {
     activeProjects,
@@ -38,6 +41,7 @@ export function ProjectList({
   const [editName, setEditName] = useState("");
   const [editColor, setEditColor] = useState(SWATCHES[0]);
   const [editTags, setEditTags] = useState<string[]>([]);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -53,6 +57,15 @@ export function ProjectList({
   async function toggleArchive(p: Project) {
     await archiveProject(p.id, p.archived_at == null);
     await refresh();
+  }
+
+  async function confirmDelete(id: number) {
+    await deleteProject(id);
+    await refresh();
+    setDeletingId(null);
+    if (selectedProjectId === id) {
+      onProjectDeleted?.(id);
+    }
   }
 
   function startEdit(p: Project) {
@@ -128,6 +141,42 @@ export function ProjectList({
         </li>
       );
     }
+    if (deletingId === p.id) {
+      return (
+        <li key={p.id} className="project-item project-item--confirming">
+          <div className="project-item-row1">
+            <span className="dot" style={{ background: p.color }} />
+            <span className="name">Delete "{p.name}"?</span>
+          </div>
+          <p className="delete-warning">
+            All segments and tasks for this project will be deleted. This cannot
+            be undone.
+          </p>
+          <div className="add-actions">
+            <button
+              type="button"
+              className="btn-delete"
+              onClick={(e) => {
+                e.stopPropagation();
+                void confirmDelete(p.id);
+              }}
+            >
+              Delete
+            </button>
+            <button
+              type="button"
+              className="btn-cancel"
+              onClick={(e) => {
+                e.stopPropagation();
+                setDeletingId(null);
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </li>
+      );
+    }
     return (
       <li
         key={p.id}
@@ -151,6 +200,19 @@ export function ProjectList({
           >
             {p.archived_at == null ? "×" : "↺"}
           </button>
+          {p.archived_at != null && (
+            <button
+              className="archive-toggle delete-toggle"
+              type="button"
+              title="Delete project"
+              onClick={(e) => {
+                e.stopPropagation();
+                setDeletingId(p.id);
+              }}
+            >
+              ×
+            </button>
+          )}
           <button
             className="archive-toggle edit-toggle"
             type="button"
