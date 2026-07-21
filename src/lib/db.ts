@@ -101,8 +101,13 @@ export async function archiveProject(
 export async function deleteProject(id: number): Promise<void> {
   const conn = await db();
   await conn.execute("BEGIN;");
+  let rowsAffected = 0;
   try {
-    await conn.execute("DELETE FROM project WHERE id = ?;", [id]);
+    const res = await conn.execute(
+      "DELETE FROM project WHERE id = ? AND archived_at IS NOT NULL;",
+      [id],
+    );
+    rowsAffected = res.rowsAffected;
     await conn.execute(
       `DELETE FROM tag
        WHERE id NOT IN (
@@ -115,6 +120,9 @@ export async function deleteProject(id: number): Promise<void> {
   } catch (err) {
     await conn.execute("ROLLBACK;").catch(() => {});
     throw err;
+  }
+  if (rowsAffected === 0) {
+    throw new Error("Project not found or is not archived.");
   }
 }
 

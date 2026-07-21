@@ -60,11 +60,16 @@ export function ProjectList({
   }
 
   async function confirmDelete(id: number) {
-    await deleteProject(id);
-    await refresh();
-    setDeletingId(null);
-    if (selectedProjectId === id) {
-      onProjectDeleted?.(id);
+    try {
+      await deleteProject(id);
+      await refresh();
+      setDeletingId(null);
+      if (selectedProjectId === id) {
+        onProjectDeleted?.(id);
+      }
+    } catch (err) {
+      setDeletingId(null);
+      throw err;
     }
   }
 
