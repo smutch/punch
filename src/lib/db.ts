@@ -98,6 +98,26 @@ export async function archiveProject(
   }
 }
 
+export async function deleteProject(id: number): Promise<void> {
+  const conn = await db();
+  await conn.execute("BEGIN;");
+  try {
+    await conn.execute("DELETE FROM project WHERE id = ?;", [id]);
+    await conn.execute(
+      `DELETE FROM tag
+       WHERE id NOT IN (
+         SELECT tag_id FROM project_tag
+         UNION
+         SELECT tag_id FROM segment_tag
+       );`,
+    );
+    await conn.execute("COMMIT;");
+  } catch (err) {
+    await conn.execute("ROLLBACK;").catch(() => {});
+    throw err;
+  }
+}
+
 type RawSeg = {
   id: number;
   project_id: number;
