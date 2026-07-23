@@ -1,3 +1,4 @@
+import { emit } from "@tauri-apps/api/event";
 import {
   createContext,
   type ReactNode,
@@ -79,6 +80,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    void emit("timer-running", openSegment != null);
+  }, [openSegment]);
 
   const store: Store = useMemo(
     () => ({

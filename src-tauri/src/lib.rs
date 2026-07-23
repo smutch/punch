@@ -13,6 +13,12 @@ use arrow::record_batch::RecordBatch;
 use parquet::arrow::arrow_writer::ArrowWriter;
 use serde::Deserialize;
 use tauri_plugin_sql::{Migration, MigrationKind};
+use tauri::{
+    Listener,
+    Manager,
+    image::Image,
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+};
 
 // One exported segment per row. ISO timestamps and duration are shaped in JS
 // so the Rust command stays a generic table writer (no chrono dep).
@@ -161,6 +167,57 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![export_segments])
+        .setup(|app| {
+            let idle_icon = app
+                .default_window_icon()
+                .cloned()
+                .ok_or("missing default window icon")?
+                .to_owned();
+            let running_icon =
+                Image::new_owned(include_bytes!("../icons/icon-running.rgba").to_vec(), 128, 128);
+
+            TrayIconBuilder::with_id("punch")
+                .icon(idle_icon.clone())
+                .tooltip("Punch")
+                .show_menu_on_left_click(false)
+                .on_tray_icon_event(|tray, event| match event {
+                    TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } => {
+                        let app = tray.app_handle();
+                        if let Some(window) = app.get_webview_window("main") {
+                            let _ = window.unminimize();
+                            let _ = window.show();
+                            let _ = window.set_focus();
+                        }
+                    }
+                    _ => {}
+                })
+                .build(app)?;
+
+            let app_handle = app.handle().clone();
+            app_handle.listen("timer-running", {
+                let app_handle = app_handle.clone();
+                move |event| {
+                    let running = event.payload() == "true";
+                    if let Some(window) = app_handle.get_webview_window("main") {
+                        let _ =
+                            window.set_badge_label(if running { Some("•".into()) } else { None });
+                    }
+                    if let Some(tray) = app_handle.tray_by_id("punch") {
+                        let _ = tray.set_icon(if running {
+                            Some(running_icon.clone())
+                        } else {
+                            Some(idle_icon.clone())
+                        });
+                    }
+                }
+            });
+
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
