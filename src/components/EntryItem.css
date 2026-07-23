@@ -18,7 +18,7 @@
   left: -1px;
   top: 0;
   bottom: 0;
-  width: 6px;
+  width: 7px;
   background: var(--proj-color, var(--brass));
   border-radius: 8px 0 0 8px;
 }
