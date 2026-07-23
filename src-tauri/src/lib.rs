@@ -16,6 +16,7 @@ use tauri_plugin_sql::{Migration, MigrationKind};
 use tauri::{
     Listener,
     Manager,
+    WindowEvent,
     image::Image,
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
@@ -196,6 +197,20 @@ pub fn run() {
                     _ => {}
                 })
                 .build(app)?;
+
+            // Keep the app running in the menubar when the window is closed:
+            // hide instead of close. Cmd-Q / Quit still terminate normally.
+            if let Some(window) = app.get_webview_window("main") {
+                window.on_window_event({
+                    let window = window.clone();
+                    move |event| {
+                        if let WindowEvent::CloseRequested { api, .. } = event {
+                            api.prevent_close();
+                            let _ = window.hide();
+                        }
+                    }
+                });
+            }
 
             let app_handle = app.handle().clone();
             app_handle.listen("timer-running", {
