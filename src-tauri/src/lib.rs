@@ -170,13 +170,9 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![export_segments])
         .setup(|app| {
-            let idle_icon = app
-                .default_window_icon()
-                .cloned()
-                .ok_or("missing default window icon")?
-                .to_owned();
+            let idle_icon = Image::new_owned(include_bytes!("../icons/icon-tray.rgba").to_vec(), 180, 128);
             let running_icon =
-                Image::new_owned(include_bytes!("../icons/icon-running.rgba").to_vec(), 128, 128);
+                Image::new_owned(include_bytes!("../icons/icon-tray-active.rgba").to_vec(), 180, 128);
 
             TrayIconBuilder::with_id("punch")
                 .icon(idle_icon.clone())
