@@ -239,7 +239,7 @@ export async function getTodaySegments(): Promise<SegmentRow[]> {
   const { start, end } = todayBounds(new Date());
   const rows = await conn.select<RawSeg[]>(
     SEG_SQL +
-      " WHERE s.end_timestamp IS NOT NULL AND s.start_timestamp >= ? AND s.start_timestamp < ? ORDER BY s.start_timestamp;",
+      " WHERE s.end_timestamp IS NOT NULL AND s.start_timestamp >= ? AND s.start_timestamp < ? ORDER BY s.start_timestamp DESC;",
     [start, end],
   );
   return rows.map(mapSegRow);
