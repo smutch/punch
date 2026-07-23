@@ -76,8 +76,8 @@ export function History() {
     filterProjects.size === 1
       ? [...filterProjects][0]
       : (activeProjects[0]?.id ?? -1);
-  const createDefaultDate = fromStr
-    ? fromLocalDateInput(fromStr)
+  const createDefaultDate = toStr
+    ? fromLocalDateInput(toStr)
     : Math.floor(Date.now() / 1000);
 
   const onMutated = useCallback(() => {
@@ -148,6 +148,16 @@ export function History() {
                   : "No entries in this range."}
               </div>
             )}
+            {editingId === "new" && (
+              <EntryEditForm
+                entry={null}
+                defaultProjectId={createDefaultProject}
+                defaultDate={createDefaultDate}
+                projects={chipProjects}
+                onMutated={onMutated}
+                onCancel={() => setEditingId(null)}
+              />
+            )}
             {filtered.map((e) =>
               editingId === e.id ? (
                 <EntryEditForm
@@ -164,16 +174,6 @@ export function History() {
                   onEdit={() => setEditingId(e.id)}
                 />
               ),
-            )}
-            {editingId === "new" && (
-              <EntryEditForm
-                entry={null}
-                defaultProjectId={createDefaultProject}
-                defaultDate={createDefaultDate}
-                projects={chipProjects}
-                onMutated={onMutated}
-                onCancel={() => setEditingId(null)}
-              />
             )}
           </div>
         </div>

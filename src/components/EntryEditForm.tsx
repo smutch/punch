@@ -50,10 +50,14 @@ export function EntryEditForm({
     ),
   );
   const [start, setStart] = useState(
-    entry ? toLocalHHMM(entry.start_timestamp) : "09:00",
+    entry
+      ? toLocalHHMM(entry.start_timestamp)
+      : toLocalHHMM(Math.floor(Date.now() / 1000 - 1800)),
   );
   const [end, setEnd] = useState(
-    entry ? toLocalHHMM(entry.end_timestamp) : "17:00",
+    entry
+      ? toLocalHHMM(entry.end_timestamp)
+      : toLocalHHMM(Math.floor(Date.now() / 1000)),
   );
   const [tags, setTags] = useState<string[]>(entry?.tags ?? []);
   const [availableTags, setAvailableTags] = useState<string[]>([]);
