@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import Database from "@tauri-apps/plugin-sql";
-import { findTaskByName } from "./tasks.ts";
+import { findTaskByName, uniqueTasksByName } from "./tasks.ts";
 import { todayBounds } from "./time.ts";
 import type {
   OpenSegment,
@@ -306,10 +306,11 @@ export async function getProjectTotals(
 
 export async function listTasksForProject(projectId: number): Promise<Task[]> {
   const conn = await db();
-  return conn.select<Task[]>(
+  const rows = await conn.select<Task[]>(
     "SELECT id, project_id, name, created_at FROM task WHERE project_id = ? ORDER BY name, id;",
     [projectId],
   );
+  return uniqueTasksByName(rows);
 }
 
 export async function createTask(
