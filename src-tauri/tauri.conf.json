@@ -15,7 +15,10 @@
         "title": "punch",
         "width": 950,
         "height": 800,
-        "theme": "Light"
+        "theme": "Light",
+        "titleBarStyle": "Transparent",
+        "hiddenTitle": true,
+        "backgroundColor": "#2e3230"
       }
     ],
     "security": {
