@@ -168,6 +168,7 @@ pub fn run() {
         )
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![export_segments])
         .setup(|app| {
             let idle_icon = Image::new_owned(include_bytes!("../icons/icon-tray.rgba").to_vec(), 180, 128);
