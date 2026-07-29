@@ -41,7 +41,7 @@ export async function ensureNotificationPermission(): Promise<boolean> {
 export async function sendReminder(): Promise<void> {
   const granted = await ensureNotificationPermission();
   if (!granted) return;
-  sendNotification({ title: REMINDER_TITLE, body: REMINDER_BODY });
+  await sendNotification({ title: REMINDER_TITLE, body: REMINDER_BODY });
 }
 
 export function shouldRemind(args: {
