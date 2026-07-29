@@ -1,0 +1,41 @@
+.task-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 180px;
+}
+
+.task-input-wrap .task-input {
+  width: 100%;
+}
+
+.task-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  min-width: 160px;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--panel-edge);
+  border-radius: 7px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 20;
+}
+
+.task-dropdown li {
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.task-dropdown li:hover,
+.task-dropdown li.highlighted {
+  background: var(--brass-dim);
+  color: #fff;
+}

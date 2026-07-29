@@ -7,9 +7,10 @@ import {
   resolveOrCreateTask,
   setSegmentTags,
   updateRunningSegment,
+  updateRunningSegmentStart,
 } from "../lib/db.ts";
 import { useStore } from "../lib/store.tsx";
-import { fmtDuration } from "../lib/time.ts";
+import { fmtDuration, fromLocalHHMM, toLocalHHMM } from "../lib/time.ts";
 import type { Task } from "../lib/types.ts";
 import { TagCombobox } from "./TagCombobox.tsx";
 import { TaskInput } from "./TaskInput.tsx";
@@ -30,6 +31,9 @@ export function ActiveCard({
   const [tags, setTags] = useState<string[]>([]);
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   const [elapsed, setElapsed] = useState(0);
+  const [editingStart, setEditingStart] = useState(false);
+  const [startDraft, setStartDraft] = useState("");
+  const [startError, setStartError] = useState("");
 
   const projectId = openSegment ? openSegment.project_id : draftProjectId;
   const color =
@@ -79,6 +83,38 @@ export function ActiveCard({
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, [openSegment]);
+
+  function openStartTimeEditor() {
+    if (!openSegment) return;
+    setStartDraft(toLocalHHMM(openSegment.start_timestamp));
+    setStartError("");
+    setEditingStart(true);
+  }
+
+  async function commitStartTime() {
+    if (!openSegment) return;
+    const start = fromLocalHHMM(
+      startDraft,
+      new Date(openSegment.start_timestamp * 1000),
+    );
+    if (Number.isNaN(start)) {
+      setStartError("invalid time");
+      return;
+    }
+    if (start > Math.floor(Date.now() / 1000)) {
+      setStartError("can't start in the future");
+      return;
+    }
+    await updateRunningSegmentStart(openSegment.id, start);
+    setEditingStart(false);
+    setStartError("");
+    await refresh();
+  }
+
+  function cancelStartTime() {
+    setEditingStart(false);
+    setStartError("");
+  }
 
   async function changeProject(id: number) {
     if (running && openSegment) {
@@ -171,11 +207,41 @@ export function ActiveCard({
           <div className="timer-readout">
             {running ? fmtDuration(elapsed) : "00:00:00"}
           </div>
-          <div className="timer-sub">
-            {running
-              ? `running · ${activeProjects.find((p) => p.id === projectId)?.name ?? ""}`
-              : "not running"}
-          </div>
+          {editingStart && running ? (
+            <div className="sub-start-edit">
+              <input
+                type="time"
+                className="start-input"
+                value={startDraft}
+                onChange={(e) => setStartDraft(e.currentTarget.value)}
+                onBlur={() => void commitStartTime()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") void commitStartTime();
+                  else if (e.key === "Escape") cancelStartTime();
+                }}
+                autoFocus
+              />
+              {startError && <span className="start-error">{startError}</span>}
+            </div>
+          ) : (
+            <div className="timer-sub">
+              {running ? (
+                <button
+                  type="button"
+                  className="sub-start"
+                  onClick={openStartTimeEditor}
+                  title="Edit start time"
+                >
+                  {`started ${toLocalHHMM(openSegment.start_timestamp)}`}
+                  <span className="sub-pencil" aria-hidden>
+                    ✎
+                  </span>
+                </button>
+              ) : (
+                "not running"
+              )}
+            </div>
+          )}
         </div>
         <button
           type="button"

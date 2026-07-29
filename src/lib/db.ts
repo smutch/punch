@@ -229,6 +229,17 @@ export async function updateRunningSegment(
   );
 }
 
+export async function updateRunningSegmentStart(
+  id: number,
+  start: number,
+): Promise<void> {
+  const conn = await db();
+  await conn.execute(
+    "UPDATE segment SET start_timestamp = ? WHERE id = ? AND end_timestamp IS NULL;",
+    [start, id],
+  );
+}
+
 export async function deleteSegment(id: number): Promise<void> {
   const conn = await db();
   await conn.execute("DELETE FROM segment WHERE id = ?;", [id]);

@@ -77,6 +77,58 @@ select:focus,
   margin-top: 2px;
 }
 
+.sub-start {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0 2px;
+  cursor: pointer;
+  border-bottom: 1px dotted transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sub-start:hover {
+  border-bottom-color: #6b6455;
+}
+
+.sub-pencil {
+  font-size: 18px;
+  line-height: 10px;
+  opacity: 0.6;
+  color: var(--ink-muted, #6b6455);
+}
+
+.sub-start-edit {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.start-input {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--panel-edge);
+  color: var(--ink);
+}
+
+.start-input:focus {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
+}
+
+.start-error {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  color: var(--rust);
+}
+
 .punch-btn {
   width: 74px;
   height: 74px;
