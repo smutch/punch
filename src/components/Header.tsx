@@ -33,7 +33,7 @@ export function Header({
         </div>
         <button
           type="button"
-          className={"reminder-toggle" + (remindersEnabled ? " on" : "")}
+          className={`reminder-toggle${remindersEnabled ? " on" : ""}`}
           aria-pressed={remindersEnabled}
           aria-label={
             remindersEnabled
