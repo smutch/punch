@@ -79,6 +79,21 @@ header {
   padding: 4px;
   display: inline-flex;
   line-height: 0;
+  position: relative;
+}
+
+.reminder-toggle:not(.on)::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  background: linear-gradient(
+    135deg,
+    transparent 47%,
+    var(--text-dim) 47%,
+    var(--text-dim) 53%,
+    transparent 53%
+  );
+  pointer-events: none;
 }
 
 .reminder-toggle:hover {
