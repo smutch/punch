@@ -19,13 +19,21 @@ import { HistorySidebar } from "./HistorySidebar.tsx";
 import "./History.css";
 
 export function History() {
-  const { activeProjects, archivedProjects, segmentsVersion } = useStore();
+  const { activeProjects, archivedProjects, segmentsVersion, dayVersion } =
+    useStore();
   const [fromStr, setFromStr] = useState(() =>
     toLocalDateInput(weekBounds(new Date()).start),
   );
   const [toStr, setToStr] = useState(() =>
     toLocalDateInput(Math.floor(Date.now() / 1000)),
   );
+
+  useEffect(() => {
+    const now = new Date();
+    const wb = weekBounds(now);
+    setFromStr(toLocalDateInput(wb.start));
+    setToStr(toLocalDateInput(Math.floor(now.getTime() / 1000)));
+  }, [dayVersion]);
   const [rangeSegments, setRangeSegments] = useState<SegmentRow[]>([]);
   const [showArchived, setShowArchived] = useState(false);
   const [editingId, setEditingId] = useState<number | "new" | null>(null);
