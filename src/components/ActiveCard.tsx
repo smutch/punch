@@ -12,6 +12,7 @@ import { useStore } from "../lib/store.tsx";
 import { fmtDuration } from "../lib/time.ts";
 import type { Task } from "../lib/types.ts";
 import { TagCombobox } from "./TagCombobox.tsx";
+import { TaskInput } from "./TaskInput.tsx";
 import "./ActiveCard.css";
 
 export function ActiveCard({
@@ -144,27 +145,18 @@ export function ActiveCard({
             </option>
           ))}
         </select>
-        <input
-          className="task-input"
-          type="text"
-          list="task-options"
-          placeholder="What are you working on? (optional)"
+        {/* TaskInput, not <datalist>: see TaskInput.tsx for why. */}
+        <TaskInput
           value={taskText}
-          onChange={(e) => setTaskText(e.currentTarget.value)}
-          onBlur={() => void commitTask()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              void commitTask();
-              void onPunch();
-            }
+          options={tasks.map((t) => t.name)}
+          onChange={setTaskText}
+          onSubmit={() => {
+            void commitTask();
+            void onPunch();
           }}
+          onBlur={() => void commitTask()}
+          placeholder="What are you working on? (optional)"
         />
-        <datalist id="task-options">
-          {tasks.map((t) => (
-            <option key={t.id} value={t.name} />
-          ))}
-        </datalist>
       </div>
 
       <TagCombobox

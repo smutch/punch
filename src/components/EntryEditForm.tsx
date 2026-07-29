@@ -16,6 +16,7 @@ import {
 } from "../lib/time.ts";
 import type { Project, SegmentRow, Task } from "../lib/types.ts";
 import { TagCombobox } from "./TagCombobox.tsx";
+import { TaskInput } from "./TaskInput.tsx";
 import "./EntryEditForm.css";
 
 export function EntryEditForm({
@@ -146,19 +147,13 @@ export function EntryEditForm({
             </option>
           ))}
         </select>
-        <input
-          className="task-input"
-          type="text"
-          list="edit-task-options"
-          placeholder="What were you working on?"
+        {/* TaskInput, not <datalist>: see TaskInput.tsx for why. */}
+        <TaskInput
           value={taskText}
-          onChange={(e) => setTaskText(e.currentTarget.value)}
+          options={tasks.map((t) => t.name)}
+          onChange={setTaskText}
+          placeholder="What were you working on?"
         />
-        <datalist id="edit-task-options">
-          {tasks.map((t) => (
-            <option key={t.id} value={t.name} />
-          ))}
-        </datalist>
       </div>
       <div className="edit-row">
         <input
