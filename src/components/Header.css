@@ -64,3 +64,39 @@ header {
   font-size: 15px;
   font-weight: 500;
 }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.reminder-toggle {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-dim);
+  padding: 4px;
+  display: inline-flex;
+  line-height: 0;
+}
+
+.reminder-toggle:hover {
+  color: var(--text-hi);
+}
+
+.reminder-toggle.on {
+  color: var(--brass);
+}
+
+.reminder-toggle svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reminder-toggle {
+    transition: color 120ms ease;
+  }
+}
