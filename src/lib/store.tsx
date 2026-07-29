@@ -35,6 +35,7 @@ export type Store = {
   todayTotals: ProjectTotal[];
   allProjectTags: string[];
   segmentsVersion: number;
+  dayVersion: number;
   refresh: () => Promise<void>;
   clearError: () => void;
   setError: (error: string | null) => void;
@@ -53,6 +54,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [todayTotals, setTodayTotals] = useState<ProjectTotal[]>([]);
   const [allProjectTags, setAllProjectTags] = useState<string[]>([]);
   const [segmentsVersion, setSegmentsVersion] = useState(0);
+  const [dayVersion, setDayVersion] = useState(0);
 
   const refresh = useCallback(async () => {
     try {
@@ -85,6 +87,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     void emit("timer-running", openSegment != null);
   }, [openSegment]);
 
+  useEffect(() => {
+    let lastDay = new Date().toDateString();
+    const id = setInterval(() => {
+      const today = new Date().toDateString();
+      if (today !== lastDay) {
+        lastDay = today;
+        void refresh();
+        setDayVersion((v) => v + 1);
+      }
+    }, 60000);
+    return () => clearInterval(id);
+  }, [refresh]);
+
   const store: Store = useMemo(
     () => ({
       loading,
@@ -98,6 +113,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       todayTotals,
       allProjectTags,
       segmentsVersion,
+      dayVersion,
       refresh,
       clearError: () => setError(null),
       setError,
@@ -113,6 +129,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       todayTotals,
       allProjectTags,
       segmentsVersion,
+      dayVersion,
       refresh,
     ],
   );
