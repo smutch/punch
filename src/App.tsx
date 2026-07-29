@@ -69,7 +69,7 @@ function Layout() {
         now: Date.now(),
         thresholdMs: REMINDER_THRESHOLD_MS,
       });
-      if (fire && idleSinceRef.current !== null) {
+      if (fire) {
         reminderShownRef.current = true;
         void sendReminder();
       }
@@ -85,14 +85,20 @@ function Layout() {
 
   useEffect(() => {
     let unlisten: (() => void) | undefined;
+    let cancelled = false;
     getCurrentWindow()
       .onFocusChanged(({ payload: focused }) => {
         if (focused) reminderShownRef.current = false;
       })
       .then((u) => {
-        unlisten = u;
+        if (cancelled) {
+          u();
+        } else {
+          unlisten = u;
+        }
       });
     return () => {
+      cancelled = true;
       unlisten?.();
     };
   }, []);
