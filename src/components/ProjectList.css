@@ -94,6 +94,29 @@
   background: rgba(0, 0, 0, 0.15);
 }
 
+.project-more {
+  list-style: none;
+}
+
+.project-more-toggle {
+  width: 100%;
+  text-align: left;
+  background: rgba(0, 0, 0, 0.15);
+  border: none;
+  border-top: 1px solid var(--graphite-light);
+  color: var(--slate);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.project-more-toggle:hover {
+  color: var(--brass);
+}
+
 .add-project {
   width: 100%;
   background: none;

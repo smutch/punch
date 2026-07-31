@@ -31,11 +31,18 @@ export function ProjectList({
     activeProjects,
     archivedProjects,
     todayTotals,
+    openSegment,
     allProjectTags,
     refresh,
     setError,
   } = useStore();
   const [adding, setAdding] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const pinnedIds = new Set<number>(todayTotals.map((t) => t.project_id));
+  if (openSegment) pinnedIds.add(openSegment.project_id);
+  const pinned = activeProjects.filter((p) => pinnedIds.has(p.id));
+  const inactive = activeProjects.filter((p) => !pinnedIds.has(p.id));
   const [name, setName] = useState("");
   const [color, setColor] = useState(SWATCHES[0]);
   const [tags, setTags] = useState<string[]>([]);
@@ -253,7 +260,19 @@ export function ProjectList({
   return (
     <>
       <ul className="project-list">
-        {activeProjects.map(item)}
+        {pinned.map(item)}
+        {inactive.length > 0 && (
+          <li className="project-more">
+            <button
+              type="button"
+              className="project-more-toggle"
+              onClick={() => setMoreOpen((v) => !v)}
+            >
+              {moreOpen ? "▾" : "▸"} More projects ({inactive.length})
+            </button>
+          </li>
+        )}
+        {moreOpen && inactive.map(item)}
         {archivedProjects.length > 0 && (
           <li className="archive-fold">Archived</li>
         )}
