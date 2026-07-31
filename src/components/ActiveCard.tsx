@@ -210,9 +210,13 @@ export function ActiveCard({
           {editingStart && running ? (
             <div className="sub-start-edit">
               <input
-                type="time"
+                type="text"
                 className="start-input"
                 value={startDraft}
+                pattern="[0-9]{2}:[0-9]{2}"
+                placeholder="HH:MM"
+                maxLength={5}
+                title="24-hour HH:MM"
                 onChange={(e) => setStartDraft(e.currentTarget.value)}
                 onBlur={() => void commitStartTime()}
                 onKeyDown={(e) => {

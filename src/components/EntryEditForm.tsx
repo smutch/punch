@@ -164,14 +164,24 @@ export function EntryEditForm({
         />
         <div className="edit-times">
           <input
-            type="time"
+            type="text"
+            className="time-input"
             value={start}
+            pattern="[0-9]{2}:[0-9]{2}"
+            placeholder="HH:MM"
+            maxLength={5}
+            title="24-hour HH:MM"
             onChange={(e) => setStart(e.currentTarget.value)}
           />
           <span>–</span>
           <input
-            type="time"
+            type="text"
+            className="time-input"
             value={end}
+            pattern="[0-9]{2}:[0-9]{2}"
+            placeholder="HH:MM"
+            maxLength={5}
+            title="24-hour HH:MM"
             onChange={(e) => setEnd(e.currentTarget.value)}
           />
         </div>

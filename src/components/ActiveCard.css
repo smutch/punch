@@ -116,6 +116,8 @@ select:focus,
   border-radius: 5px;
   border: 1px solid var(--panel-edge);
   color: var(--ink);
+  width: 5em;
+  text-align: center;
 }
 
 .start-input:focus {

@@ -34,7 +34,7 @@
   color: #6b6455;
 }
 
-.edit-times input[type="time"] {
+.edit-times .time-input {
   font-family: "IBM Plex Mono", monospace;
   font-size: 13px;
   padding: 7px 8px;
@@ -42,6 +42,8 @@
   border: 1px solid var(--panel-edge);
   background: #fff;
   color: var(--ink);
+  width: 5em;
+  text-align: center;
 }
 
 .edit-tag-row {
