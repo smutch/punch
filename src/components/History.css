@@ -62,3 +62,40 @@
   font-size: 12px;
   padding: 10px 0;
 }
+
+.history-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.btn-page {
+  background: transparent;
+  color: var(--text-hi);
+  border: 1px solid var(--brass);
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.btn-page:hover:not(:disabled) {
+  background: var(--brass-dim);
+}
+
+.btn-page:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.page-info {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  color: var(--slate);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}

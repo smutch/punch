@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSegmentsByRange } from "../lib/db.ts";
 import { exportSegments } from "../lib/export.ts";
+import { pageCount, paginate } from "../lib/filter.ts";
 import { useStore } from "../lib/store.tsx";
 import {
   aggregateByProject,
@@ -77,6 +78,22 @@ export function History() {
 
   const projectAgg = useMemo(() => aggregateByProject(filtered), [filtered]);
   const tagAgg = useMemo(() => aggregateByTag(filtered), [filtered]);
+
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 50;
+  const lastPage = pageCount(filtered.length, PAGE_SIZE);
+
+  useEffect(() => {
+    setPage(1);
+  }, [
+    fromStr,
+    toStr,
+    showArchived,
+    filterProjects,
+    filterTags,
+    filterProjectTags,
+    segmentsVersion,
+  ]);
 
   const [exporting, setExporting] = useState(false);
 
@@ -166,7 +183,7 @@ export function History() {
                 onCancel={() => setEditingId(null)}
               />
             )}
-            {filtered.map((e) =>
+            {paginate(filtered, page, PAGE_SIZE).map((e) =>
               editingId === e.id ? (
                 <EntryEditForm
                   key={e.id}
@@ -184,6 +201,29 @@ export function History() {
               ),
             )}
           </div>
+          {filtered.length > PAGE_SIZE && (
+            <div className="history-pager">
+              <button
+                type="button"
+                className="btn-page"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Prev
+              </button>
+              <span className="page-info">
+                Page {page} of {lastPage}
+              </span>
+              <button
+                type="button"
+                className="btn-page"
+                disabled={page >= lastPage}
+                onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

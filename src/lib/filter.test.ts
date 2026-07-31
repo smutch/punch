@@ -1,6 +1,6 @@
 /// <reference lib="deno.ns" />
 import { assertEquals } from "jsr:@std/assert";
-import { filterSegments } from "./filter.ts";
+import { filterSegments, pageCount, paginate } from "./filter.ts";
 import type { SegmentRow } from "./types.ts";
 
 function seg(id: number, projectId: number, tags: string[]): SegmentRow {
@@ -87,4 +87,39 @@ Deno.test("filterSegments combines project, tag, and project-tag filters with AN
     result.map((r) => r.id),
     [1],
   );
+});
+
+Deno.test("pageCount is at least 1 and rounds up", () => {
+  assertEquals(pageCount(0, 50), 1);
+  assertEquals(pageCount(50, 50), 1);
+  assertEquals(pageCount(51, 50), 2);
+  assertEquals(pageCount(100, 50), 2);
+});
+
+Deno.test("paginate slices to the page, clamping out-of-range", () => {
+  const rows = [1, 2, 3, 4, 5].map((n) => seg(n, 1, []));
+  assertEquals(
+    paginate(rows, 1, 2).map((r) => r.id),
+    [1, 2],
+  );
+  assertEquals(
+    paginate(rows, 2, 2).map((r) => r.id),
+    [3, 4],
+  );
+  assertEquals(
+    paginate(rows, 3, 2).map((r) => r.id),
+    [5],
+  );
+  assertEquals(
+    paginate(rows, 99, 2).map((r) => r.id),
+    [5],
+  );
+  assertEquals(
+    paginate(rows, 0, 2).map((r) => r.id),
+    [1, 2],
+  );
+});
+
+Deno.test("paginate returns empty for empty input without clamping", () => {
+  assertEquals(paginate([], 5, 10), []);
 });
