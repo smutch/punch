@@ -38,6 +38,7 @@ export function ProjectList({
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [color, setColor] = useState(SWATCHES[0]);
+  const [tags, setTags] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editName, setEditName] = useState("");
   const [editColor, setEditColor] = useState(SWATCHES[0]);
@@ -48,8 +49,10 @@ export function ProjectList({
     e.preventDefault();
     if (!name.trim()) return;
     const id = await createProject(name, color);
+    if (tags.length > 0) await setProjectTags(id, tags);
     setName("");
     setColor(SWATCHES[0]);
+    setTags([]);
     setAdding(false);
     await refresh();
     onSelectProject(id);
@@ -266,6 +269,13 @@ export function ProjectList({
             onChange={(e) => setName(e.currentTarget.value)}
           />
           <ColorSwatches value={color} onChange={(c) => setColor(c)} />
+          <TagCombobox
+            value={tags}
+            availableTags={allProjectTags}
+            onChange={(next) => setTags(next)}
+            variant="project"
+            color={color}
+          />
           <div className="add-actions">
             <button type="submit" className="btn-save">
               Add
@@ -273,7 +283,10 @@ export function ProjectList({
             <button
               type="button"
               className="btn-cancel"
-              onClick={() => setAdding(false)}
+              onClick={() => {
+                setAdding(false);
+                setTags([]);
+              }}
             >
               Cancel
             </button>
