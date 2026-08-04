@@ -21,7 +21,7 @@ export function WeekSummary({
       {projects.map((p) => {
         const mins = totals.find((t) => t.project_id === p.id)?.mins ?? 0;
         const pct = Math.min(100, (mins / maxMins) * 100);
-        return (
+        return mins > 0 ? (
           <div className="bar-row" key={p.id}>
             <span className="lbl">{p.name.slice(0, 4)}</span>
             <div className="bar-track">
@@ -32,7 +32,7 @@ export function WeekSummary({
             </div>
             <span className="bar-mins">{minsToLabel(mins)}</span>
           </div>
-        );
+        ) : null;
       })}
       {projects.length === 0 && (
         <div className="bars-muted">{error ?? "no projects"}</div>
