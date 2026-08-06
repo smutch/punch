@@ -22,6 +22,12 @@ export function Main({
     () => [...activeProjects, ...archivedProjects],
     [activeProjects, archivedProjects],
   );
+  const usedProjects = useMemo(() => {
+    const ids = new Set<number>();
+    for (const s of todaySegments) ids.add(s.project_id);
+    if (openSegment) ids.add(openSegment.project_id);
+    return allProjects.filter((p) => ids.has(p.id));
+  }, [todaySegments, openSegment, allProjects]);
   const {
     filterProjects,
     setFilterProjects,
@@ -33,7 +39,7 @@ export function Main({
     availableSegmentTags,
     filtered,
     anyActive,
-  } = useSegmentFilters(todaySegments, allProjects);
+  } = useSegmentFilters(todaySegments, usedProjects);
   const [managingTags, setManagingTags] = useState(false);
 
   return (
@@ -44,6 +50,7 @@ export function Main({
       />
       <LogHeader totalMins={totalMins(filtered)} filtered={anyActive} />
       <FilterBar
+        projects={usedProjects}
         filterProjects={filterProjects}
         setFilterProjects={setFilterProjects}
         filterTags={filterTags}
