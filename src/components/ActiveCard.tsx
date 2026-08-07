@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import {
+  getPreviousSegmentEnd,
   listSegmentTagsForActiveProjects,
   listTasksForProject,
   punchIn,
@@ -34,6 +35,7 @@ export function ActiveCard({
   const [editingStart, setEditingStart] = useState(false);
   const [startDraft, setStartDraft] = useState("");
   const [startError, setStartError] = useState("");
+  const [previousEnd, setPreviousEnd] = useState<number | null>(null);
 
   const projectId = openSegment ? openSegment.project_id : draftProjectId;
   const color =
@@ -88,13 +90,18 @@ export function ActiveCard({
     if (!openSegment) return;
     setStartDraft(toLocalHHMM(openSegment.start_timestamp));
     setStartError("");
+    setPreviousEnd(null);
     setEditingStart(true);
+    void getPreviousSegmentEnd(
+      openSegment.id,
+      openSegment.start_timestamp,
+    ).then(setPreviousEnd, () => setPreviousEnd(null));
   }
 
-  async function commitStartTime() {
+  async function commitStartTime(draft = startDraft) {
     if (!openSegment) return;
     const start = fromLocalHHMM(
-      startDraft,
+      draft,
       new Date(openSegment.start_timestamp * 1000),
     );
     if (Number.isNaN(start)) {
@@ -209,6 +216,20 @@ export function ActiveCard({
           </div>
           {editingStart && running ? (
             <div className="sub-start-edit">
+              {previousEnd != null && (
+                <button
+                  type="button"
+                  className="previous-end"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => void commitStartTime(toLocalHHMM(previousEnd))}
+                  title="Use the previous segment's end time"
+                >
+                  use previous end
+                </button>
+              )}
+              {previousEnd != null && (
+                <span className="previous-end-separator">·</span>
+              )}
               <input
                 type="text"
                 className="start-input"

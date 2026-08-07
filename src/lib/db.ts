@@ -229,6 +229,18 @@ export async function updateRunningSegment(
   );
 }
 
+export async function getPreviousSegmentEnd(
+  segmentId: number,
+  currentStart: number,
+): Promise<number | null> {
+  const conn = await db();
+  const rows = await conn.select<Array<{ end_timestamp: number }>>(
+    "SELECT end_timestamp FROM segment WHERE id != ? AND end_timestamp IS NOT NULL AND end_timestamp < ? ORDER BY end_timestamp DESC LIMIT 1;",
+    [segmentId, currentStart],
+  );
+  return rows[0]?.end_timestamp ?? null;
+}
+
 export async function updateRunningSegmentStart(
   id: number,
   start: number,

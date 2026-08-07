@@ -109,6 +109,25 @@ select:focus,
   flex-wrap: wrap;
 }
 
+.previous-end {
+  font: inherit;
+  font-size: 11px;
+  color: var(--ink-muted, #6b6455);
+  background: none;
+  border: none;
+  border-bottom: 1px dotted currentColor;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.previous-end:hover {
+  color: var(--ink);
+}
+
+.previous-end-separator {
+  color: var(--ink-muted, #6b6455);
+}
+
 .start-input {
   font-family: "IBM Plex Mono", monospace;
   font-size: 12px;
