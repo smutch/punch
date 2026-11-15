@@ -1,16 +1,9 @@
 import {
   isPermissionGranted,
   requestPermission,
-  sendNotification,
 } from "@tauri-apps/plugin-notification";
 
 const STORAGE_KEY = "punch.reminders.enabled";
-
-export const REMINDER_TITLE = "Punch";
-export const REMINDER_BODY =
-  "No Punch segment is active. Should you be tracking this?";
-export const REMINDER_THRESHOLD_MS = 10 * 60_000;
-export const REMINDER_TICK_MS = 30_000;
 
 export function getReminderPref(): boolean {
   try {
@@ -36,29 +29,4 @@ export async function ensureNotificationPermission(): Promise<boolean> {
     granted = perm === "granted";
   }
   return granted;
-}
-
-export async function sendReminder(): Promise<void> {
-  const granted = await ensureNotificationPermission();
-  if (!granted) return;
-  await sendNotification({ title: REMINDER_TITLE, body: REMINDER_BODY });
-}
-
-export function shouldRemind(args: {
-  remindersEnabled: boolean;
-  permissionGranted: boolean;
-  hasOpenSegment: boolean;
-  idleSince: number | null;
-  reminderShown: boolean;
-  now: number;
-  thresholdMs: number;
-}): boolean {
-  return (
-    args.remindersEnabled &&
-    args.permissionGranted &&
-    !args.hasOpenSegment &&
-    args.idleSince !== null &&
-    args.now - args.idleSince >= args.thresholdMs &&
-    !args.reminderShown
-  );
 }

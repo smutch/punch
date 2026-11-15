@@ -1,6 +1,7 @@
 use std::fs::File;
 use std::io::Write;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 #[cfg(debug_assertions)]
 const DB_URI: &str = "sqlite:punch-dev.db";
@@ -12,6 +13,7 @@ use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
 use parquet::arrow::arrow_writer::ArrowWriter;
 use serde::Deserialize;
+use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_sql::{Migration, MigrationKind};
 use tauri::{
     Listener,
@@ -122,6 +124,40 @@ fn export_segments(format: String, path: String, rows: Vec<ExportRow>) -> Result
 	}
 }
 
+const REMINDER_INTERVAL: Duration = Duration::from_secs(10 * 60);
+const REMINDER_TICK: Duration = Duration::from_secs(30);
+
+// Reminders are timed in Rust because macOS throttles webview JS timers while
+// the window is hidden, which is the app's normal state in the menu bar.
+#[derive(Default)]
+struct ReminderState {
+	enabled: bool,
+	// Start of the current idle period, or the time of the last reminder in it.
+	// None while a segment is running.
+	idle_since: Option<Instant>,
+}
+
+impl ReminderState {
+	fn set_running(&mut self, running: bool, now: Instant) {
+		if running {
+			self.idle_since = None;
+		} else if self.idle_since.is_none() {
+			self.idle_since = Some(now);
+		}
+	}
+
+	// Returns true when a reminder is due and restarts the interval.
+	fn take_due(&mut self, now: Instant) -> bool {
+		match self.idle_since {
+			Some(since) if self.enabled && now.duration_since(since) >= REMINDER_INTERVAL => {
+				self.idle_since = Some(now);
+				true
+			}
+			_ => false,
+		}
+	}
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut migrations = vec![Migration {
@@ -211,10 +247,36 @@ pub fn run() {
             }
 
             let app_handle = app.handle().clone();
+            let reminders = Arc::new(Mutex::new(ReminderState::default()));
+
+            app_handle.listen("reminders-enabled", {
+                let reminders = reminders.clone();
+                move |event| {
+                    reminders.lock().unwrap().enabled = event.payload() == "true";
+                }
+            });
+
+            std::thread::spawn({
+                let app_handle = app_handle.clone();
+                let reminders = reminders.clone();
+                move || loop {
+                    std::thread::sleep(REMINDER_TICK);
+                    if reminders.lock().unwrap().take_due(Instant::now()) {
+                        let _ = app_handle
+                            .notification()
+                            .builder()
+                            .title("Punch")
+                            .body("No Punch segment is active. Should you be tracking this?")
+                            .show();
+                    }
+                }
+            });
+
             app_handle.listen("timer-running", {
                 let app_handle = app_handle.clone();
                 move |event| {
                     let running = event.payload() == "true";
+                    reminders.lock().unwrap().set_running(running, Instant::now());
                     if let Some(window) = app_handle.get_webview_window("main") {
                         let _ =
                             window.set_badge_label(if running { Some("•".into()) } else { None });
@@ -243,4 +305,41 @@ pub fn run() {
                 }
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn reminder_repeats_while_idle() {
+		let t0 = Instant::now();
+		let mut s = ReminderState { enabled: true, idle_since: None };
+		s.set_running(false, t0);
+		assert!(!s.take_due(t0 + REMINDER_INTERVAL - Duration::from_secs(1)));
+		assert!(s.take_due(t0 + REMINDER_INTERVAL));
+		assert!(!s.take_due(t0 + REMINDER_INTERVAL + Duration::from_secs(1)));
+		assert!(s.take_due(t0 + 2 * REMINDER_INTERVAL));
+	}
+
+	#[test]
+	fn repeated_idle_events_keep_idle_start() {
+		let t0 = Instant::now();
+		let mut s = ReminderState { enabled: true, idle_since: None };
+		s.set_running(false, t0);
+		s.set_running(false, t0 + Duration::from_secs(300));
+		assert!(s.take_due(t0 + REMINDER_INTERVAL));
+	}
+
+	#[test]
+	fn no_reminder_when_running_or_disabled() {
+		let t0 = Instant::now();
+		let mut s = ReminderState { enabled: true, idle_since: None };
+		s.set_running(false, t0);
+		s.set_running(true, t0);
+		assert!(!s.take_due(t0 + 2 * REMINDER_INTERVAL));
+		s.set_running(false, t0);
+		s.enabled = false;
+		assert!(!s.take_due(t0 + 2 * REMINDER_INTERVAL));
+	}
 }
