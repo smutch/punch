@@ -28,3 +28,6 @@ tauri-plugin-notification = "2"
 arrow = "59"
 parquet = "59"
 
+[target.'cfg(target_os = "macos")'.dependencies]
+notify-rust = { version = "4.11", features = ["preview-macos-un"] }
+

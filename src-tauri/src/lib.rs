@@ -13,6 +13,7 @@ use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
 use parquet::arrow::arrow_writer::ArrowWriter;
 use serde::Deserialize;
+#[cfg(not(target_os = "macos"))]
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_sql::{Migration, MigrationKind};
 use tauri::{
@@ -22,7 +23,47 @@ use tauri::{
     WindowEvent,
     image::Image,
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    AppHandle,
 };
+
+const REMINDER_BODY: &str = "No Punch segment is active. Should you be tracking this?";
+
+fn show_main_window(app: &AppHandle) {
+	if let Some(window) = app.get_webview_window("main") {
+		let _ = window.unminimize();
+		let _ = window.show();
+		let _ = window.set_focus();
+	}
+}
+
+// The notification plugin cannot report clicks, so on macOS we use notify-rust's
+// UNUserNotificationCenter backend directly and wait for the response on a
+// separate thread. The older NSUserNotification backend reports the
+// notification as closed before the user can click it.
+#[cfg(target_os = "macos")]
+fn send_reminder(app: &AppHandle) {
+	let app = app.clone();
+	std::thread::spawn(move || {
+		let _ = notify_rust::request_auth_blocking();
+		if let Ok(handle) = notify_rust::Notification::new()
+			.summary("Punch")
+			.body(REMINDER_BODY)
+			.show()
+		{
+			handle.wait_for_action(|action| {
+				if action == "default" {
+					let main = app.clone();
+					let _ = app.run_on_main_thread(move || show_main_window(&main));
+				}
+			});
+		}
+	});
+}
+
+#[cfg(not(target_os = "macos"))]
+fn send_reminder(app: &AppHandle) {
+	let _ = app.notification().builder().title("Punch").body(REMINDER_BODY).show();
+}
 
 // One exported segment per row. ISO timestamps and duration are shaped in JS
 // so the Rust command stays a generic table writer (no chrono dep).
@@ -221,12 +262,7 @@ pub fn run() {
                         button_state: MouseButtonState::Up,
                         ..
                     } => {
-                        let app = tray.app_handle();
-                        if let Some(window) = app.get_webview_window("main") {
-                            let _ = window.unminimize();
-                            let _ = window.show();
-                            let _ = window.set_focus();
-                        }
+                        show_main_window(tray.app_handle());
                     }
                     _ => {}
                 })
@@ -262,12 +298,7 @@ pub fn run() {
                 move || loop {
                     std::thread::sleep(REMINDER_TICK);
                     if reminders.lock().unwrap().take_due(Instant::now()) {
-                        let _ = app_handle
-                            .notification()
-                            .builder()
-                            .title("Punch")
-                            .body("No Punch segment is active. Should you be tracking this?")
-                            .show();
+                        send_reminder(&app_handle);
                     }
                 }
             });
@@ -298,11 +329,7 @@ pub fn run() {
         .run(|app_handle, event| {
             // Clicking the dock icon when no window is visible reopens it.
             if let RunEvent::Reopen { .. } = event {
-                if let Some(window) = app_handle.get_webview_window("main") {
-                    let _ = window.unminimize();
-                    let _ = window.show();
-                    let _ = window.set_focus();
-                }
+                show_main_window(app_handle);
             }
         });
 }
