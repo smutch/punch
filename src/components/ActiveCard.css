@@ -94,6 +94,34 @@ select:focus,
   border-bottom-color: #6b6455;
 }
 
+.resume-btn {
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  padding: 3px 8px;
+  margin-top: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: box-shadow 0.12s ease;
+}
+
+.resume-glyph {
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 7px solid var(--resume-color, var(--brass));
+}
+
+.resume-btn:hover {
+  color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--resume-color, var(--brass));
+}
+
 .sub-pencil {
   font-size: 18px;
   line-height: 10px;

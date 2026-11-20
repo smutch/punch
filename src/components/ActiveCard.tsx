@@ -6,13 +6,14 @@ import {
   punchIn,
   punchOut,
   resolveOrCreateTask,
+  resumeSegment,
   setSegmentTags,
   updateRunningSegment,
   updateRunningSegmentStart,
 } from "../lib/db.ts";
 import { useStore } from "../lib/store.tsx";
 import { fmtDuration, fromLocalHHMM, toLocalHHMM } from "../lib/time.ts";
-import type { Task } from "../lib/types.ts";
+import type { SegmentRow, Task } from "../lib/types.ts";
 import { TagCombobox } from "./TagCombobox.tsx";
 import { TaskInput } from "./TaskInput.tsx";
 import "./ActiveCard.css";
@@ -24,8 +25,21 @@ export function ActiveCard({
   draftProjectId: number | null;
   setDraftProjectId: (id: number | null) => void;
 }) {
-  const { activeProjects, openSegment, refresh } = useStore();
+  const { activeProjects, todaySegments, openSegment, refresh } = useStore();
   const running = openSegment != null;
+
+  // Ordered by end time because todaySegments is sorted by start, and
+  // hand-edited entries can make the two orders differ.
+  const latest = running
+    ? null
+    : todaySegments.reduce<SegmentRow | null>(
+        (a, s) => (!a || s.end_timestamp > a.end_timestamp ? s : a),
+        null,
+      );
+  const lastSegment =
+    latest && activeProjects.some((p) => p.id === latest.project_id)
+      ? latest
+      : null;
 
   const [taskText, setTaskText] = useState("");
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -148,6 +162,12 @@ export function ActiveCard({
     await refresh();
   }
 
+  async function onResume() {
+    if (!lastSegment) return;
+    await resumeSegment(lastSegment.id);
+    await refresh();
+  }
+
   async function onPunch() {
     if (running && openSegment) {
       await punchOut(openSegment.id);
@@ -261,6 +281,21 @@ export function ActiveCard({
                   <span className="sub-pencil" aria-hidden>
                     ✎
                   </span>
+                </button>
+              ) : lastSegment ? (
+                <button
+                  type="button"
+                  className="resume-btn"
+                  style={
+                    {
+                      "--resume-color": lastSegment.project_color,
+                    } as CSSProperties
+                  }
+                  onClick={() => void onResume()}
+                  title="Reopen the last entry; the time since it stopped counts"
+                >
+                  <span className="resume-glyph" aria-hidden />
+                  {`resume ${lastSegment.task_name || lastSegment.project_name} · stopped ${toLocalHHMM(lastSegment.end_timestamp)}`}
                 </button>
               ) : (
                 "not running"

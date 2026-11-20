@@ -202,6 +202,23 @@ export async function punchOut(segmentId: number): Promise<void> {
   );
 }
 
+export async function resumeSegment(segmentId: number): Promise<void> {
+  const conn = await db();
+  const open = await conn.select<Array<{ c: number }>>(
+    "SELECT count(*) AS c FROM segment WHERE end_timestamp IS NULL;",
+  );
+  if (open[0].c > 0) {
+    throw new Error("An open segment already exists. Punch out first.");
+  }
+  const res = await conn.execute(
+    "UPDATE segment SET end_timestamp = NULL WHERE id = ? AND end_timestamp IS NOT NULL;",
+    [segmentId],
+  );
+  if (res.rowsAffected === 0) {
+    throw new Error("Segment not found or is already running.");
+  }
+}
+
 export async function updateSegment(
   id: number,
   input: UpdateSegmentInput,
