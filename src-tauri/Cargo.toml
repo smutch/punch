@@ -1,6 +1,6 @@
 [package]
 name = "punch"
-version = "0.1.7"
+version = "0.1.8"
 description = "A single user time tracking app"
 authors = ["smutch"]
 edition = "2021"
