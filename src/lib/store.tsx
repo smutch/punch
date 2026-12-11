@@ -84,8 +84,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   useEffect(() => {
-    void emit("timer-running", openSegment != null);
-  }, [openSegment]);
+    if (loading) return;
+    void emit(
+      "active-segment",
+      openSegment && {
+        project_name: openSegment.project_name,
+        project_color: openSegment.project_color,
+        start_timestamp: openSegment.start_timestamp,
+      },
+    );
+  }, [loading, openSegment]);
 
   useEffect(() => {
     let lastDay = new Date().toDateString();

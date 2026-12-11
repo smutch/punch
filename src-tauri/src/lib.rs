@@ -1,3 +1,5 @@
+mod tray;
+
 use std::fs::File;
 use std::io::Write;
 use std::sync::{Arc, Mutex};
@@ -21,8 +23,6 @@ use tauri::{
     Manager,
     RunEvent,
     WindowEvent,
-    image::Image,
-    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle,
 };
 
@@ -248,25 +248,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![export_segments])
         .setup(|app| {
-            let idle_icon = Image::new_owned(include_bytes!("../icons/icon-tray.rgba").to_vec(), 180, 128);
-            let running_icon =
-                Image::new_owned(include_bytes!("../icons/icon-tray-active.rgba").to_vec(), 180, 128);
-
-            TrayIconBuilder::with_id("punch")
-                .icon(idle_icon.clone())
-                .tooltip("Punch")
-                .show_menu_on_left_click(false)
-                .on_tray_icon_event(|tray, event| match event {
-                    TrayIconEvent::Click {
-                        button: MouseButton::Left,
-                        button_state: MouseButtonState::Up,
-                        ..
-                    } => {
-                        show_main_window(tray.app_handle());
-                    }
-                    _ => {}
-                })
-                .build(app)?;
+            let tray_updates = tray::setup(app)?;
 
             // Keep the app running in the menubar when the window is closed:
             // hide instead of close. Cmd-Q / Quit still terminate normally.
@@ -303,21 +285,18 @@ pub fn run() {
                 }
             });
 
-            app_handle.listen("timer-running", {
+            app_handle.listen("active-segment", {
                 let app_handle = app_handle.clone();
                 move |event| {
-                    let running = event.payload() == "true";
+                    let Ok(segment) = serde_json::from_str::<Option<tray::Segment>>(event.payload()) else {
+                        return;
+                    };
+                    let running = segment.is_some();
+                    let _ = tray_updates.send(tray::Update::Segment(segment));
                     reminders.lock().unwrap().set_running(running, Instant::now());
                     if let Some(window) = app_handle.get_webview_window("main") {
                         let _ =
                             window.set_badge_label(if running { Some("•".into()) } else { None });
-                    }
-                    if let Some(tray) = app_handle.tray_by_id("punch") {
-                        let _ = tray.set_icon(if running {
-                            Some(running_icon.clone())
-                        } else {
-                            Some(idle_icon.clone())
-                        });
                     }
                 }
             });
